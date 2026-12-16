@@ -17,6 +17,17 @@ Applied changes (tracked in GitHub issues in the main repository):
   `std::alloc`).
 - (#3) Rule 10.4: corrected the ABI rationale (`extern` without an ABI defaults
   to the C ABI and triggers the `missing_abi` warning).
+- (#1) Terminology: FFI `外部函数调用接口` -> `外部函数接口`; Chapter 12 and TOC
+  `出错处理` -> `错误处理`; added a note on keeping terms aligned with Rust docs.
+- (#6) Rule 12: added the `?` operator to the rule and a positive example using `?`.
+- (#7) Aligned style rules: added normative-verb definitions and a rustfmt/Clippy
+  alignment note in Chapter 5; tempered Rules 8.3.1, 8.3.3 and 8.4.2.
+- (#8) Chapter 15.4: added notes that libc/raw-pointer examples are for FFI/embedded
+  boundaries, and that arena/bump allocation is an optional third-party pattern.
+- (#9) Added Rule 15.1.8 on centralizing/encapsulating unsafe behind safe APIs.
+- (#10) Chapter 5: examples default to Rust 2024, third-party crates should be stated;
+  marked `...` placeholders in Chapter 11 as pseudo-code; moved Rule 11.2 heading out
+  of the code block.
 
 Compare with the original transcription:
 
