@@ -18,7 +18,8 @@ Applied changes (tracked in GitHub issues in the main repository):
 - (#3) Rule 10.4: corrected the ABI rationale (`extern` without an ABI defaults
   to the C ABI and triggers the `missing_abi` warning).
 - (#1) Terminology: FFI `外部函数调用接口` -> `外部函数接口`; Chapter 12 and TOC
-  `出错处理` -> `错误处理`; added a note on keeping terms aligned with Rust docs.
+  `出错处理` -> `错误处理`; `块包` -> `crate`, `特型` -> `trait`,
+  `生存期` -> `生命周期`; added a note on keeping terms aligned with Rust docs.
 - (#6) Rule 12: added the `?` operator to the rule and a positive example using `?`.
 - (#7) Aligned style rules: added normative-verb definitions and a rustfmt/Clippy
   alignment note in Chapter 5; tempered Rules 8.3.1, 8.3.3 and 8.4.2.
