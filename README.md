@@ -21,6 +21,7 @@
 本目录存放从 PDF 转写出的 Markdown 文本，按章节拆分。正文逐字转写；PDF 水印 `std.miit.gov.cn`、页眉页脚与纯页码已去除；表格重排为 Markdown 表格，列表与代码围栏为格式美化。
 
 - 来源 PDF：`source.pdf`
+- 英文全文翻译 PDF：`source.en.pdf`（英文 Markdown 源文件在 `en/`）
 - 原始页面：60 页
 - 章节清单：`manifest.sml`
 - 切分：封面/目次/前言/引言独立；第 1～5 章合并为总则；第 15 章按 4 个小节拆分。
@@ -30,6 +31,7 @@
 This directory holds the Markdown transcription of the PDF, split by chapter. The body text is transcribed verbatim; the `std.miit.gov.cn` watermark, headers/footers and bare page numbers were removed. Tables were re-laid-out as Markdown tables; lists and code fences are presentation-only changes.
 
 - Source PDF: `source.pdf`
+- Full-text English translation PDF: `source.en.pdf` (English Markdown sources in `en/`)
 - Original length: 60 pages
 - Chapter manifest: `manifest.sml`
 - Split: cover / table of contents / foreword / introduction are separate files; Chapters 1–5 are merged into one general file; Chapter 15 is split into four subfiles.
@@ -38,6 +40,8 @@ This directory holds the Markdown transcription of the PDF, split by chapter. Th
 
 | 文件 / File | 中文 | English | PDF 页 / Pages |
 | --- | --- | --- | --- |
+| `source.pdf` | 原始 PDF（中文） | Original PDF (Chinese) | 1-60 |
+| `source.en.pdf` | 英文全文翻译 PDF | Full-text English translation PDF | 1-60 |
 | [00-cover.md](00-cover.md) | 封面 | Cover | 1-3 |
 | [00-toc.md](00-toc.md) | 目次 | Table of Contents | 3-5 |
 | [00-foreword.md](00-foreword.md) | 前言 | Foreword | 5-7 |

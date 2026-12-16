@@ -10,6 +10,7 @@ meta: {
 files: [
   { file: "README.md" title: "转写说明" kind: "index" }
   { file: "source.pdf" title: "原始 PDF" kind: "source" }
+  { file: "source.en.pdf" title: "英文全文翻译 PDF" kind: "translation" }
   { file: "00-cover.md" title: "封面" pages: "1-3" kind: "chapter" }
   { file: "00-toc.md" title: "目次" pages: "3-5" kind: "chapter" }
   { file: "00-foreword.md" title: "前言" pages: "5-7" kind: "chapter" }
