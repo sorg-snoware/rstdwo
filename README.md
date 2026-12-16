@@ -6,13 +6,13 @@
 >
 > **身份说明 / Who I am**：我是 Sal，这个仓库与文章的整理者。这里是我个人发起的意见汇总点，**不是起草组的官方渠道，也不代表任何机构**。我的目的很直接：把散落的建议拉到这里，逐条核对并汇总成一份可递交的材料。
 >
-> **中文**：本仓库用于**收集并汇总建议**——对即将发布的 Rust 行业标准逐条修改优化，并在 **1 月 20 日**整理成一份意见汇总递交。虽然这是一份国内行业标准，但我希望它尽可能好；这些材料也可能发到更广的 Rust 社区，邀请更多开发者一起把关。欢迎按条款号提出可读性问题、示例无法运行、术语不一致等具体意见。**如果贡献者愿意，我们会在意见稿上标注姓名，无论国籍；不愿署名则匿名处理。专门指向标准本身的问题请统一打 `std-issue` 标签，中文或英文都可以。**
+> **中文**：本仓库用于**收集并汇总建议**——对即将发布的 Rust 行业标准逐条修改优化，并在 **1 月 20 日**整理成一份意见汇总递交。这是一份**中国行业标准报批稿，不是国际 RFC**。官方反馈渠道以电话联系为主，书面意见不易沉淀；这里补上一条可追溯、可汇总的路径，让更多一线开发者也能留下具体建议，而不只是既有专家或大厂。欢迎按条款号提出可读性问题、示例无法运行、术语不一致等具体意见。**如果贡献者愿意，我们会在意见稿上标注姓名，无论国籍；不愿署名则匿名处理。专门指向标准本身的问题请统一打 `std-issue` 标签，中文或英文都可以。**
 >
 > **English**: I am Sal, the person compiling this repository and the write-up. This is a personal collection-and-summary point, **not an official channel of the drafting group and not representing any institution**. My purpose is straightforward: pull scattered suggestions into one place, verify them clause by clause, and consolidate them into a submittable summary.
 >
-> **Purpose**: This repository exists to **gather and consolidate suggestions** on the upcoming Rust industry standard, turn that feedback into concrete revisions, and submit a consolidated summary by **20 January**. Although this is a domestic industry standard, the goal is to make it as good as possible. The material may also be shared with the wider Rust community so more developers can help review it. Please report concrete issues by rule number: unclear wording, non-running examples, inconsistent terminology, and so on. **Contributors who wish to be credited will be named in the submitted summary, regardless of nationality; otherwise feedback will be handled anonymously. Tag issues about the standard itself `std-issue`; Chinese or English are both welcome.**
+> **Purpose**: This repository exists to **gather and consolidate suggestions** on the upcoming Rust industry standard, turn that feedback into concrete revisions, and submit a consolidated summary by **20 January**. This is **a Chinese industry-standard draft for approval — not an international RFC**. Where the official contact route is mainly by phone, written feedback is hard to accumulate; this repository adds a traceable, consolidatable path so more working developers can leave concrete comments, not only established experts or large companies. Please report issues by rule number: unclear wording, non-running examples, inconsistent terminology, and so on. **Contributors who wish to be credited will be named in the submitted summary, regardless of nationality; otherwise feedback will be handled anonymously. Tag issues about the standard itself `std-issue`; Chinese and English are both welcome.**
 
-反馈入口 / Where to leave feedback: <https://gitee.com/rustembed/rstdwo>（标签 / tag：`std-issue`）
+反馈入口 / Where to leave feedback: GitHub Issues（权威 / authoritative）— <https://github.com/snowareofficial/rstdwo/issues>；Gitee（国内备份 / domestic backup）— <https://gitee.com/rustembed/rstdwo>（标签 / tag：`std-issue`）
 
 ---
 
@@ -20,6 +20,7 @@
 
 本目录存放从 PDF 转写出的 Markdown 文本，按章节拆分。正文逐字转写；PDF 水印 `std.miit.gov.cn`、页眉页脚与纯页码已去除；表格重排为 Markdown 表格，列表与代码围栏为格式美化。
 
+- 仓库：GitHub 为权威源，Gitee 为国内备份
 - 来源 PDF：`source.pdf`
 - 英文全文翻译 PDF：`source.en.pdf`（英文 Markdown 源文件在 `en/`）
 - 原始页面：60 页
@@ -30,6 +31,7 @@
 
 This directory holds the Markdown transcription of the PDF, split by chapter. The body text is transcribed verbatim; the `std.miit.gov.cn` watermark, headers/footers and bare page numbers were removed. Tables were re-laid-out as Markdown tables; lists and code fences are presentation-only changes.
 
+- Repository: GitHub is authoritative; Gitee is a domestic backup
 - Source PDF: `source.pdf`
 - Full-text English translation PDF: `source.en.pdf` (English Markdown sources in `en/`)
 - Original length: 60 pages
