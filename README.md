@@ -12,7 +12,7 @@
 >
 > **Purpose**: This repository exists to **gather and consolidate suggestions** on the upcoming Rust industry standard, turn that feedback into concrete revisions, and submit a consolidated summary by **20 January**. This is **a Chinese industry-standard draft for approval — not an international RFC**. Where the official contact route is mainly by phone, written feedback is hard to accumulate; this repository adds a traceable, consolidatable path so more working developers can leave concrete comments, not only established experts or large companies. Please report issues by rule number: unclear wording, non-running examples, inconsistent terminology, and so on. **Contributors who wish to be credited will be named in the submitted summary, regardless of nationality; otherwise feedback will be handled anonymously. Tag issues about the standard itself `std-issue`; Chinese and English are both welcome.**
 
-反馈入口 / Where to leave feedback: GitHub Issues（权威 / authoritative）— <https://github.com/snowareofficial/rstdwo/issues>；Gitee（国内备份 / domestic backup）— <https://gitee.com/rustembed/rstdwo>（标签 / tag：`std-issue`）
+反馈入口 / Where to leave feedback: GitHub Issues（权威 / authoritative）— <https://github.com/sorg-snoware/rstdwo/issues>；Gitee（国内备份 / domestic backup）— <https://gitee.com/rustembed/rstdwo>（标签 / tag：`std-issue`）
 
 ---
 
