@@ -1,8 +1,8 @@
-# 12 出错处理
+# 12 错误处理
 
 <!-- PDF 页 27 -->
 
-### 规则12 处理Option 或Result 返回类型应使用match 语句或unwrap_or()等函数显式处理返回结果。
+### 规则12 处理Option 或Result 返回类型应显式处理返回结果，可使用 ? 运算符、match 语句或 unwrap_or() 等组合子；仅在失败不可恢复或属逻辑错误时使用 unwrap()/expect()。
 
 注： 当返回值为None或Err表明程序存在逻辑错误无法继续执行时，使用unwrap()或expect()立即触发panic。
 
@@ -44,6 +44,15 @@ fn main() {
     let number_str = "42";
     let number = number_str.parse::<i32>().unwrap();
     println!("Parsed number is: {}",number);
+}
+```
+
+正例3：在返回 Result 的函数中，使用 `?` 运算符将错误向上传播，避免层层手写 match。
+
+```rust
+fn parse_port(s: &str) -> Result<u16, std::num::ParseIntError> {
+    let port: u16 = s.trim().parse()?;
+    Ok(port)
 }
 ```
 
