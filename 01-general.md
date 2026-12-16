@@ -16,6 +16,8 @@
 
 下列术语和定义适用于本文件。
 
+注：术语后附英文原文；中文术语尽量与 Rust 官方文档及社区通用译名保持一致。
+
 程序包 package
 用于项目构建和管理的基本单元。
 块包 crate
@@ -47,11 +49,11 @@ Rust编译器单次处理的最小代码单元。
 下列缩略语适用于本文件。
 ABI 应用程序二进制接口（Application Binary Interface）
 API 应用程序编程接口（Application Programming Interface）
-FFI 外部函数调用接口（Foreign Function Interface）
+FFI 外部函数接口（Foreign Function Interface）
 POSIX 可移植操作系统接口（Portable Operating System Interface）
 RAII 资源获取即初始化（Resource Acquisition Is Initialization）
 
 ## 5 约定
 
 为便于理解和执行Rust编码规则，本文件引入正例与反例。其中正例展示符合规则要求、提供了正
-确的编码方法。反例呈现违反规则约束、易引发问题的典型错误写法，不应使用。本文件正例、反例的运行环境建议使用Rust和三方库的较新版本。为了便于使用，各条规则顶格左对齐且使用加粗字体表述。
+确的编码方法。反例呈现违反规则约束、易引发问题的典型错误写法，不应使用。本文件正例、反例的运行环境建议使用Rust和三方库的较新版本。为了便于使用，各条规则顶格左对齐且使用加粗字体表述。本文件中的「应」「不应」「宜」「不宜」「可」「不可」分别表示要求、禁止、推荐、不推荐、允许、不允许。命名、格式等风格规则宜与 rustfmt、Clippy 等 Rust 工具及官方 API Guidelines 的默认做法保持一致，避免重复定义相互冲突的规则。代码示例默认以 Rust 2024 版（edition 2024）及较新的稳定版工具链为基准；使用第三方库的示例应注明所需 crate。正例应能直接编译并通过测试，反例应仅因所指出的问题而无法编译；以 ... 省略的片段为伪代码，不保证可直接编译。
