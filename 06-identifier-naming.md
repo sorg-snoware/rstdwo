@@ -10,7 +10,7 @@
 
 | 程序成分 | 命名约定 | 示例 |
 | --- | --- | --- |
-| 程序包、源码文件、模块、crate、结构体成员、联合体成员、函数、方法、宏、局部变量 | 蛇形命名法 | `user_info`、`calculate_total_price`、`print_error_message` |
+| 包、源码文件、模块、crate、结构体成员、联合体成员、函数、方法、宏、局部变量 | 蛇形命名法 | `user_info`、`calculate_total_price`、`print_error_message` |
 | 类型、trait、枚举、枚举成员、结构体、联合体 | 大驼峰命名法 | `UserInfo`、`OrderDetail`、`PaymentMethod` |
 | 静态变量、常量 | 全大写蛇形命名法 | `MAX_CONNECTIONS`、`DEFAULT_TIMEOUT`、`TOTAL_MEMORY_SIZE` |
 | 通用构造函数 | 以 `new` 或 `with` 为前缀的蛇形命名法 | `new`、`with_default_config`、`new_order_list` |
