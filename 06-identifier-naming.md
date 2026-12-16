@@ -55,10 +55,11 @@ fn main() {
     }
     let x = X;
     let result = x.as_str();  // x 以借用的方式调用方法as_str()，x 仍然有效
-    println!("{}", result);  // 输出“str”，说明从X->&str 的类型转换成功完成
+    println!("{}", result);  // 输出"X"，说明从X->&str 的类型转换成功完成
     println!("{:?}", x);  // 输出"X"，说明结构体实例x 对其值的所有权未发生转移
     drop(x);  // x 被销毁
-    println!("{}", result);  // 输出“str”，说明静态生存期不受x 生存期约束 }
+    println!("{}", result);  // 输出"X"，说明静态生存期不受x 生存期约束
+}
 ```
 
 正例2：构建to_my_string 类型转换函数，其参数&self 表明将借用结构体实例，返回字符串并赋予result，即实现
@@ -139,7 +140,7 @@ fn main() {
             S.to_string()
         }
     }
-    let mut x = X();  // 定义x 为不可变变量，与to_ my_string 的参数不符
+    let x = X();  // 定义x 为不可变变量，与to_my_string 的参数不符
     println!("{}", x.to_my_string());
 }
 ```
