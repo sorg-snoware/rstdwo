@@ -1,31 +1,55 @@
 # 信息技术 程序设计语言 Rust 编码规则（报批稿）
 
-本目录存放从 PDF 转写出的 Markdown 文本，按章节拆分。正文逐字转写；
-PDF 水印 `std.miit.gov.cn`、页眉页脚与纯页码已去除；表格重排为 Markdown 表格，列表与代码围栏为格式美化。
+# Rust Coding Rules for Information Technology (Draft for Approval)
+
+> **仓库目的 / Purpose**
+>
+> **中文**：本仓库用于**收集意见**——对即将发布的 Rust 行业标准逐条修改优化，并在 **1 月 20 日**整理递交。虽然这是一份国内行业标准，但我希望它尽可能好；这些材料也可能发到更广的 Rust 社区，邀请更多开发者一起把关。欢迎按条款号提出可读性问题、示例无法运行、术语不一致等具体意见。**专门指向标准本身的问题请统一打 `std-issue` 标签，中文或英文都可以。**
+>
+> **English**: This repository exists to **collect feedback** on the upcoming Rust industry standard, turn that feedback into concrete revisions, and submit a consolidated set of comments by **20 January**. Although this is a domestic industry standard, the goal is to make it as good as possible. The material may also be shared with the wider Rust community so more developers can help review it. Please report concrete issues by rule number: unclear wording, non-running examples, inconsistent terminology, and so on. **Tag issues about the standard itself `std-issue`; Chinese or English are both welcome.**
+
+反馈入口 / Where to leave feedback: <https://gitee.com/rustembed/rstdwo>（标签 / tag：`std-issue`）
+
+---
+
+## 中文说明
+
+本目录存放从 PDF 转写出的 Markdown 文本，按章节拆分。正文逐字转写；PDF 水印 `std.miit.gov.cn`、页眉页脚与纯页码已去除；表格重排为 Markdown 表格，列表与代码围栏为格式美化。
 
 - 来源 PDF：`source.pdf`
 - 原始页面：60 页
 - 章节清单：`manifest.sml`
 - 切分：封面/目次/前言/引言独立；第 1～5 章合并为总则；第 15 章按 4 个小节拆分。
 
-## 文件
+## English
 
-- [00-cover.md](00-cover.md) — 封面（PDF 页 1-3）
-- [00-toc.md](00-toc.md) — 目次（PDF 页 3-5）
-- [00-foreword.md](00-foreword.md) — 前言（PDF 页 5-7）
-- [00-introduction.md](00-introduction.md) — 引言（PDF 页 7-9）
-- [01-general.md](01-general.md) — 1～5 总则（PDF 页 9-10）
-- [06-identifier-naming.md](06-identifier-naming.md) — 6 标识符命名（PDF 页 10-13）
-- [07-formatting-and-comments.md](07-formatting-and-comments.md) — 7 格式与注释（PDF 页 13-14）
-- [08-data-types.md](08-data-types.md) — 8 数据类型（PDF 页 14-19）
-- [09-expressions-and-flow-control.md](09-expressions-and-flow-control.md) — 9 表达式与流程控制（PDF 页 19-20）
-- [10-functions.md](10-functions.md) — 10 函数（PDF 页 20-23）
-- [11-generics-and-traits.md](11-generics-and-traits.md) — 11 泛型与特型（PDF 页 23-26）
-- [12-error-handling.md](12-error-handling.md) — 12 出错处理（PDF 页 26-27）
-- [13-modules.md](13-modules.md) — 13 模块（PDF 页 27-29）
-- [14-macros.md](14-macros.md) — 14 宏（PDF 页 29-34）
-- [15-unsafe.md](15-unsafe.md) — 15 安全 — unsafe 关键字（PDF 页 34-40）
-- [15-ffi.md](15-ffi.md) — 15 安全 — 外部函数接口（PDF 页 40-49）
-- [15-concurrency.md](15-concurrency.md) — 15 安全 — 并发与并行（PDF 页 49-52）
-- [15-memory.md](15-memory.md) — 15 安全 — 内存与指针（PDF 页 52-60）
-- [16-references.md](16-references.md) — 参考文献（PDF 页 60）
+This directory holds the Markdown transcription of the PDF, split by chapter. The body text is transcribed verbatim; the `std.miit.gov.cn` watermark, headers/footers and bare page numbers were removed. Tables were re-laid-out as Markdown tables; lists and code fences are presentation-only changes.
+
+- Source PDF: `source.pdf`
+- Original length: 60 pages
+- Chapter manifest: `manifest.sml`
+- Split: cover / table of contents / foreword / introduction are separate files; Chapters 1–5 are merged into one general file; Chapter 15 is split into four subfiles.
+
+## 文件 / Files
+
+| 文件 / File | 中文 | English | PDF 页 / Pages |
+| --- | --- | --- | --- |
+| [00-cover.md](00-cover.md) | 封面 | Cover | 1-3 |
+| [00-toc.md](00-toc.md) | 目次 | Table of Contents | 3-5 |
+| [00-foreword.md](00-foreword.md) | 前言 | Foreword | 5-7 |
+| [00-introduction.md](00-introduction.md) | 引言 | Introduction | 7-9 |
+| [01-general.md](01-general.md) | 1～5 总则 | Chapters 1–5: General | 9-10 |
+| [06-identifier-naming.md](06-identifier-naming.md) | 6 标识符命名 | 6 Identifier Naming | 10-13 |
+| [07-formatting-and-comments.md](07-formatting-and-comments.md) | 7 格式与注释 | 7 Formatting and Comments | 13-14 |
+| [08-data-types.md](08-data-types.md) | 8 数据类型 | 8 Data Types | 14-19 |
+| [09-expressions-and-flow-control.md](09-expressions-and-flow-control.md) | 9 表达式与流程控制 | 9 Expressions and Flow Control | 19-20 |
+| [10-functions.md](10-functions.md) | 10 函数 | 10 Functions | 20-23 |
+| [11-generics-and-traits.md](11-generics-and-traits.md) | 11 泛型与特型 | 11 Generics and Traits | 23-26 |
+| [12-error-handling.md](12-error-handling.md) | 12 出错处理 | 12 Error Handling | 26-27 |
+| [13-modules.md](13-modules.md) | 13 模块 | 13 Modules | 27-29 |
+| [14-macros.md](14-macros.md) | 14 宏 | 14 Macros | 29-34 |
+| [15-unsafe.md](15-unsafe.md) | 15 安全 — unsafe 关键字 | 15 Safety — `unsafe` Keyword | 34-40 |
+| [15-ffi.md](15-ffi.md) | 15 安全 — 外部函数接口 | 15 Safety — Foreign Function Interface | 40-49 |
+| [15-concurrency.md](15-concurrency.md) | 15 安全 — 并发与并行 | 15 Safety — Concurrency and Parallelism | 49-52 |
+| [15-memory.md](15-memory.md) | 15 安全 — 内存与指针 | 15 Safety — Memory and Pointers | 52-60 |
+| [16-references.md](16-references.md) | 参考文献 | References | 60 |
