@@ -6,7 +6,7 @@
 
 注： 内存申请和释放由同一语言实现。
 
-正例：get_message()通过message.into_raw()转移CString所有权，使Rust不再管理其内存，生存期责任完全交由调用
+正例：get_message()通过message.into_raw()转移CString所有权，使Rust不再管理其内存，生命周期责任完全交由调用
 方；free_message()在unsafe块中用CString::from_raw重新接管并释放内存，空指针时提前返回以保障其安全；
 
 ```rust
@@ -142,7 +142,7 @@ fn main() {
 
 ### 规则15.2.3 在管理外部资源时宜使用RAII 方式。
 
-正例：定义了CResource结构体并实现了new、process方法，且为其实现了Drop特型。由于使用了RAII方式管理外部
+正例：定义了CResource结构体并实现了new、process方法，且为其实现了Drop trait。由于使用了RAII方式管理外部
 资源（堆内存、文件、硬件接口等），在CResource结构体超出作用域范围的时候，会自动执行析构函数，并
 释放相关的资源，可以避免漏释放或重复释放等问题。
 

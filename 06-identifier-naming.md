@@ -10,13 +10,13 @@
 
 | 程序成分 | 命名约定 | 示例 |
 | --- | --- | --- |
-| 程序包、源码文件、模块、块包、结构体成员、联合体成员、函数、方法、宏、局部变量 | 蛇形命名法 | `user_info`、`calculate_total_price`、`print_error_message` |
-| 类型、特型、枚举、枚举成员、结构体、联合体 | 大驼峰命名法 | `UserInfo`、`OrderDetail`、`PaymentMethod` |
+| 程序包、源码文件、模块、crate、结构体成员、联合体成员、函数、方法、宏、局部变量 | 蛇形命名法 | `user_info`、`calculate_total_price`、`print_error_message` |
+| 类型、trait、枚举、枚举成员、结构体、联合体 | 大驼峰命名法 | `UserInfo`、`OrderDetail`、`PaymentMethod` |
 | 静态变量、常量 | 全大写蛇形命名法 | `MAX_CONNECTIONS`、`DEFAULT_TIMEOUT`、`TOTAL_MEMORY_SIZE` |
 | 通用构造函数 | 以 `new` 或 `with` 为前缀的蛇形命名法 | `new`、`with_default_config`、`new_order_list` |
 | 转换构造函数 | 以 `from` 为前缀的蛇形命名法 | `from_string`、`from_json_data`、`from_binary_stream` |
 | 类型参数 | 一个大写字母或简短的大驼峰命名法 | `T`、`K`、`KeyType` |
-| 生存期 | 一个小写字母或小写字符串 | `a`、`b`、`abc` |
+| 生命周期 | 一个小写字母或小写字符串 | `a`、`b`、`abc` |
 
 ### 规则6.3 泛型命名应遵循表2 中的规则。
 
@@ -28,9 +28,9 @@
 | 错误类型 | E | `Result<T, E>` |
 | 键类型、值类型 | K、V | `HashMap<K, V>` |
 | 函数或闭包类型 | F | `fn apply<T, F>(x: T, f: F) where F: Fn(T) -> T` |
-| 受特型 Allocator 约束的泛型类型 | A | `pub struct Box<T: ?Sized, A: Allocator = Global>(Unique<T>, A);` |
-| 受特型 RangeBounds 约束的泛型类型 | R | `pub fn extend_from_within<R>(&mut self, src: R) where R: RangeBounds<usize>,` |
-| 泛型生存期参数 | 'a、'b | `pub struct VmPrinter<'a, 'b>` |
+| 受 trait Allocator 约束的泛型类型 | A | `pub struct Box<T: ?Sized, A: Allocator = Global>(Unique<T>, A);` |
+| 受 trait RangeBounds 约束的泛型类型 | R | `pub fn extend_from_within<R>(&mut self, src: R) where R: RangeBounds<usize>,` |
+| 泛型生命周期参数 | 'a、'b | `pub struct VmPrinter<'a, 'b>` |
 | 常量泛型参数 | N、M | `impl<T, const N: usize> [T; N] { pub fn split_array_ref<const M: usize>(&self) -> (&[T; M], &[T]) {...} }` |
 
 ### 规则6.4 类型转换函数命名应符合所有权语义，见表3。
@@ -58,7 +58,7 @@ fn main() {
     println!("{}", result);  // 输出"X"，说明从X->&str 的类型转换成功完成
     println!("{:?}", x);  // 输出"X"，说明结构体实例x 对其值的所有权未发生转移
     drop(x);  // x 被销毁
-    println!("{}", result);  // 输出"X"，说明静态生存期不受x 生存期约束
+    println!("{}", result);  // 输出"X"，说明静态生命周期不受x 生命周期约束
 }
 ```
 

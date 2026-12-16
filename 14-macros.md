@@ -3,7 +3,7 @@
 ### 规则14.1 过程宏内定义的私有标识符宜将其包裹在独立的词法作用域内限制其可见性。
 
 正例：定义过程宏my_hygienic_macro 时，对其内部定义的变量、函数等私有标识符，通过将其包裹在独立的大括
-号内，使宏内标识符与调用处外部标识符无命名重叠，有效规避命名冲突。 // 以下宏定义在crate my_macros/lib.rs中
+号内，使宏内标识符与调用处外部标识符无命名重叠，有效规避命名冲突。 // 以下宏定义在 crate my_macros/lib.rs中
 
 ```rust
 use proc_macro::TokenStream;
@@ -53,61 +53,61 @@ println!("x: {}", x);  // 输出x: 99，宏内的x遮蔽了main函数中的x，�
 
 ### 规则14.3 在定义声明宏时，应将需动态适配的标识符作为参数传入，避免硬编码。
 
-注1：作为参数传递给宏的常见标识符类型包括类型名、函数、方法名、变量名、特型、常量、枚举变体、模块路径
+注1：作为参数传递给宏的常见标识符类型包括类型名、函数、方法名、变量名、trait、常量、枚举变体、模块路径
 等。
 注2：Rust使用片段说明符精准识别、捕获调用处传入的特定类型语法元素，以适配不同场景的合法输入，提升宏的
 复用性。常用的片段说明符见表5。
 
 | 片段说明符 | 作用 | 用法示例 |
 | --- | --- | --- |
-| ident | 匹配捕获传入的 Rust 标识符（变量名、函数名、类型名、特型、泛型名等） | `$n:ident` |
+| ident | 匹配捕获传入的 Rust 标识符（变量名、函数名、类型名、trait、泛型名等） | `$n:ident` |
 | expr | 匹配捕获传入的任意 Rust 表达式（字面量、运算式、函数调用、方法调用等） | `$a:expr` |
-| lifetime | 匹配捕获传入的生存期标识符（'a、'static、'b 等） | `$lt:lifetime` |
+| lifetime | 匹配捕获传入的生命周期标识符（'a、'static、'b 等） | `$lt:lifetime` |
 | tt | 匹配捕获传入的任意令牌树（Token Tree），通用的片段说明符 | `$t:tt` |
 | ty | 匹配捕获传入的任意 Rust 类型（基础类型、自定义类型、泛型类型等） | `$t:ty` |
 | path | 匹配捕获传入的路径（模块路径、类型路径、函数路径等） | `$p:path` |
 | pat | 匹配捕获传入的模式（变量解构、字面量模式、通配符 _ 等） | `$p:pat` |
 | meta | 匹配捕获传入的属性元数据（#[...] 内的内容，如 derive(Debug)） | `$m:meta` |
-| item | 匹配捕获传入的项（函数、结构体、模块、特型定义等） | `$i:item` |
+| item | 匹配捕获传入的项（函数、结构体、模块、trait 定义等） | `$i:item` |
 | vis | 匹配捕获传入的可见性修饰符（pub、pub(crate)、pub(in mod) 等） | `$v:vis` |
 | stmt | 匹配捕获传入的单个 Rust 语句（赋值、函数调用、let 绑定等，以分号/块结尾） | `$s:stmt` |
 | block | 匹配捕获传入的代码块（{} 包裹的任意代码） | `$b:block` |
 
 <!-- PDF 页 30 -->
 
-正例1：定义一个通用的generic_ref宏，通过参数化传入生存期、泛型类型、变量名和初始值，动态创建指定生存期
+正例1：定义一个通用的generic_ref宏，通过参数化传入生命周期、泛型类型、变量名和初始值，动态创建指定生命周期
 的泛型引用变量，以适配不同场景的需要。
 
 ```rust
 macro_rules! generic_ref {
 ```
 
-( // 匹配模式：生存期 + 泛型类型+ 变量名 + 初始值
-$lt:lifetime, // 捕获生存期（如 'a、'static）
+( // 匹配模式：生命周期 + 泛型类型+ 变量名 + 初始值
+$lt:lifetime, // 捕获生命周期（如 'a、'static）
 $gen:ty, // 捕获泛型类型（如 i32、String、Vec<i32>）
 $name:ident, // 捕获变量名（外部标识符）
 $val:expr // 捕获初始值表达式
 
 ```rust
 ) => {
-    // 宏内逻辑：创建带生存期的泛型引用
+    // 宏内逻辑：创建带生命周期的泛型引用
     let $name: &$lt $gen = &$val;
-    println!("生存期：{}，泛型类型：{}，变量{}={:?}", stringify!($lt), stringify!($gen),
+    println!("生命周期：{}，泛型类型：{}，变量{}={:?}", stringify!($lt), stringify!($gen),
     stringify!($name),$name);
 };
 }
-// 定义一个带有生存期参数 'a 和 'b 的函数
+// 定义一个带有生命周期参数 'a 和 'b 的函数
 fn demonstrate_lifetimes<'a, 'b>(n: &'a i32, s: &'b str) {
     println!("\n--- 进入 demonstrate_lifetimes 函数 ---");
     generic_ref!('a, i32, n_ref, *n);
     generic_ref!('b, str, s_ref, *s);
 }
 fn main() {
-    // 场景1：使用通配符生存期 '_ 让编译器自动推断
+    // 场景1：使用通配符生命周期 '_ 让编译器自动推断
     let num = 100;
 ```
 
-generic_ref!('_, i32, num_ref, num); // 场景2：'static 生存期需要引用的是静态数据
+generic_ref!('_, i32, num_ref, num); // 场景2：'static 生命周期需要引用的是静态数据
 
 ```rust
 let text = "hello rust";
@@ -116,7 +116,7 @@ generic_ref!('static, str, text_ref, *text);
 let vec = vec![1, 2, 3];
 ```
 
-generic_ref!('_, Vec<i32>, vec_ref, vec); // 场景4：调用带显式生存期的函数
+generic_ref!('_, Vec<i32>, vec_ref, vec); // 场景4：调用带显式生命周期的函数
 
 ```rust
 let num = 999;
@@ -130,15 +130,15 @@ demonstrate_lifetimes(&num, hello);
 }
 ```
 
-正例2：定义一个通用的generic_ref宏，通过参数接收表达式（$val）、生存期标识符（$l）、目标类型（$t），在宏
-内动态创建适配指定生存期和类型的引用包装函数，最终返回并打印处理结果；main函数通过两次不同场
-景的调用，完成了对不同生存期、不同数据类型场景的通用适配。
+正例2：定义一个通用的generic_ref宏，通过参数接收表达式（$val）、生命周期标识符（$l）、目标类型（$t），在宏
+内动态创建适配指定生命周期和类型的引用包装函数，最终返回并打印处理结果；main函数通过两次不同场
+景的调用，完成了对不同生命周期、不同数据类型场景的通用适配。
 
 ```rust
 macro_rules! generic_ref {
     ($val:expr, $l:lifetime, $t:ty) => {
         {
-            // 使用传入的参数定义函数：$l 作为生存期参数名
+            // 使用传入的参数定义函数：$l 作为生命周期参数名
             fn wrap<$l, T>(v: &$l T) -> &$l T {
                 v
             }
@@ -150,10 +150,10 @@ macro_rules! generic_ref {
     };
 }
 fn main() {
-    // 场景1：传入'a作为生存期参数名，i32作为类型
+    // 场景1：传入'a作为生命周期参数名，i32作为类型
     let x = 42;
     generic_ref!(&x, 'a, i32);
-    // 场景2：传入'b作为生存期参数名，字符串切片作为类型
+    // 场景2：传入'b作为生命周期参数名，字符串切片作为类型
     let s = "hello";
     generic_ref!(&s, 'b, &str);
 }
@@ -185,10 +185,10 @@ fn main() {
 }
 ```
 
-### 规则14.4 宏内引用标准库或外部库的程序项（函数、类型、特型、结构体、枚举等）时，应使用绝
+### 规则14.4 宏内引用标准库或外部库的程序项（函数、类型、trait、结构体、枚举等）时，应使用绝
 
 对路径。
-注：绝对路径以::开头，从块包根目录直接定位程序项，不受调用处导入语句、类型别名的影响，保障宏在任意上
+注：绝对路径以::开头，从 crate 根目录直接定位程序项，不受调用处导入语句、类型别名的影响，保障宏在任意上
 下文环境中稳定运行；相对路径依赖调用处的导入配置，易因导入缺失、别名冲突导致编译失败或行为异常。
 正例：声明宏create_vec_abs接收任意数量表达式参数，通过绝对路径创建空动态数组v，填充传入的参数值后返回
 该数组；main函数通过“无任何导入”“显式导入标准库prelude”两个不同SC测试，验证了绝对路径引用让宏完
@@ -288,14 +288,13 @@ mod std {
 
 ### 规则14.5 在定义供外部模块使用的宏时，宜使用#[macro_export]属性注解将所定义的宏导出到当前
 
-所在块包的根目录。
-注：Rust 中的宏默认仅在定义它的模块内使用。#[macro_export]属性将宏标记为公开导出，实现宏的跨模块、跨块
-包使用。
-正例：在模块utils中定义宏inner_helper，并为其添加属性注解#[macro_export]，将inner_helper导出到所在块包的根
+所在 crate 的根目录。
+注：Rust 中的宏默认仅在定义它的模块内使用。#[macro_export]属性将宏标记为公开导出，实现宏的跨模块、跨 crate 使用。
+正例：在模块utils中定义宏inner_helper，并为其添加属性注解#[macro_export]，将inner_helper导出到所在 crate 的根
 目录中，main函数可直接调用该宏。
 
 ```rust
-// 块包inner_macros 的模块 utils 中定义导出宏 mod utils {
+// crate inner_macros 的模块 utils 中定义导出宏 mod utils {
 #[macro_export]
 macro_rules! inner_helper {
     ($x:expr) => {
@@ -308,17 +307,17 @@ fn main() {
 }
 ```
 
-反例：在块包a 中定义宏helped，其内部直接调用helper 宏（未加$crate 前缀），块包b 导入helped 宏并调用时，
-编译器在块包b 的作用域查找不到helper 宏（而非块包a）触发编译报错。
+反例：在 crate a 中定义宏helped，其内部直接调用helper 宏（未加$crate 前缀），crate b 导入helped 宏并调用时，
+编译器在 crate b 的作用域查找不到helper 宏（而非 crate a）触发编译报错。
 
 ```rust
-// 块包a
+// crate a
 #[macro_export]
 macro_rules! helped {
     () => {
 ```
 
-helper!() // 调用模块内的宏时未使用$crate前缀
+helper!() // 调用模块内的宏时未使用$crate 前缀
 
 ```rust
 };
@@ -331,8 +330,8 @@ macro_rules! helper {
         }
     };
 }
-// 块包b使用块包a的两个宏
-use a::helped; // 导入块包a中的宏helped
+// crate b使用 crate a的两个宏
+use a::helped; // 导入 crate a中的宏helped
 fn unit() {
 ```
 
@@ -342,15 +341,15 @@ helped!(); // 编译报错：作用域中找不到宏helper
 }
 ```
 
-### 规则14.6 在定义宏时，如需同块包调用宏，应使用“$crate::宏名”指代被调用宏；如需跨块包调用宏，
+### 规则14.6 在定义宏时，如需同 crate 调用宏，应使用“$crate::宏名”指代被调用宏；如需跨 crate 调用宏，
 
-应使用“use 块包名::宏名”将其导入。
-正例：在块包helper_macro中定义两个协同工作的宏，helped用于计算多个数值的最大值，helper用于比较两个数值
+应使用“use crate 名::宏名”将其导入。
+正例：在 crate helper_macro中定义两个协同工作的宏，helped用于计算多个数值的最大值，helper用于比较两个数值
 的大小，helped和helper均通过#[macro_export]标记为外部可用。在宏helped的定义中，通过“$crate::宏名”
-调用宏helper。在块包use_help中，通过use helper_macro::helped语句调用了块包helper_macro中定义的宏helped。
+调用宏helper。在 crate use_help中，通过use helper_macro::helped语句调用了 crate helper_macro中定义的宏helped。
 
 ```rust
-// 在块包helper_macro中定义两个宏helped、helper
+// 在 crate helper_macro中定义两个宏helped、helper
 #[macro_export]
 ```
 
@@ -363,7 +362,7 @@ macro_rules! helped {
             let mut max = i32::MIN;
 ```
 
-$(max = $crate::helper!(max, $a);)* // 使用“$crate::宏名”来指代同块包内的宏
+$(max = $crate::helper!(max, $a);)* // 使用“$crate::宏名”来指代同 crate 内的宏
 
 ```rust
 max
@@ -382,12 +381,12 @@ macro_rules! helper {
             }
         }
     };
-}  // 以下代码在块包use_help中
-use helper_macro::helped; // 使用“use 块包名::宏名”导入宏helped
+}  // 以下代码在 crate use_help中
+use helper_macro::helped; // 使用“use crate 名::宏名”导入宏helped
 fn main() {
     println!("{}", helped!(1,2,3,4,5,1,1,1,3,8,9,0));  // 使用宏名直接调用宏
 }
 ```
 
-反例：见14.5 反例代码，在块包a 中定义宏helped，其内部直接调用helper 宏，但在调用时未加$crate 前缀。块包
-b 导入helped 宏并调用时，编译器在块包b 的根目录查找不到helper 宏触发编译报错。
+反例：见14.5 反例代码，在 crate a 中定义宏helped，其内部直接调用helper 宏，但在调用时未加$crate 前缀。crate
+b 导入helped 宏并调用时，编译器在 crate b 的根目录查找不到helper 宏触发编译报错。

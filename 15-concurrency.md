@@ -29,9 +29,9 @@ thread::spawn(move || {
 });
 ```
 
-### 规则15.3.2 不应为非线程安全的自定义类型实现特型Sync 或Send。
+### 规则15.3.2 不应为非线程安全的自定义类型实现 trait Sync 或Send。
 
-正例：结构体Counter不含非线程安全数据，在多线程共享是安全的，因此编译器会自动为其实现Send及Sync特型。
+正例：结构体Counter不含非线程安全数据，在多线程共享是安全的，因此编译器会自动为其实现Send及Sync trait。
 
 ```rust
 fn main() {
@@ -55,7 +55,7 @@ fn main() {
     }
     let counter = Arc::new(Counter::new());
     let mut handles = vec![];
-    // Counter为线程安全类型，编译器会自动为其实现Send及Sync特型，因此counter可跨线程安全访问与修改
+    // Counter为线程安全类型，编译器会自动为其实现Send及Sync trait，因此counter可跨线程安全访问与修改
     for _ in 0..10 {
         let counter = Arc::clone(&counter);
         let handle = std::thread::spawn(move || {
@@ -77,7 +77,7 @@ println!("Counter value: {}", counter.get_count());
 }
 ```
 
-反例：结构体Counter含有非线程安全数据类型成员val,为其实现特型Sync将导致数据竞争风险，因此在多线程中共 享Counter类型变量是不安全的。
+反例：结构体Counter含有非线程安全数据类型成员val,为其实现 trait Sync将导致数据竞争风险，因此在多线程中共 享Counter类型变量是不安全的。
 
 ```rust
 fn main (){
@@ -91,7 +91,7 @@ val: Cell<usize>, // Cell<T>为非线程安全数据类型 }
 
 ```rust
 // # Safety
-// 为Counter实现特型Sync将导致数据竞争风险
+// 为Counter实现 trait Sync将导致数据竞争风险
 unsafe impl Sync for Counter {
 }
 impl Counter {

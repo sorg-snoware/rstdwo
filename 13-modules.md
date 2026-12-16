@@ -2,7 +2,7 @@
 
 ### 规则13 应使用模块名前缀或定义的别名来导入模块中的程序项，避免直接使用通配符（*）。
 
-注1：块包提供prelude模块时，通过prelude::*导入其所有程序项。
+注1：crate 提供prelude模块时，通过prelude::*导入其所有程序项。
 注2：标准库中的常用类型（如Arc、Rc、Cell、HashMap等）不携带模块名前缀使用。
 正例1：分别导入std::ptr 和std::mem 模块，并通过ptr::replace、mem::replace 的模块名前缀调用同名函数，可快速
 确定replace 函数的来源，避免将replace 直接导入当前命名空间造成命名来源不清或冲突。

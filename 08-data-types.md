@@ -88,7 +88,7 @@ fn main() {
 
 <!-- PDF 页 16 -->
 
-注：优先使用TryInto特型处理边界情况，对于无精度损失、无溢出风险的基础类型转换，可以使用as关键字。
+注：优先使用TryInto trait 处理边界情况，对于无精度损失、无溢出风险的基础类型转换，可以使用as关键字。
 正例1：从低精度类型转换为高精度类型时宜使用from 函数，因其会自动处理类型转换中的边界情况，比如溢出、
 精度丢失等。
 
@@ -279,9 +279,9 @@ fn main() {
 
 ## 字符串
 
-### 规则8.5 实现格式化输出特型时，应避免递归调用。
+### 规则8.5 实现格式化输出 trait 时，应避免递归调用。
 
-正例:为结构体Structure实现fmt::Display特型，从而使其能够通过println!或其他输出宏进行格式化输出。
+正例:为结构体Structure实现fmt::Display trait，从而使其能够通过println!或其他输出宏进行格式化输出。
 
 ```rust
 use std::fmt;
@@ -297,7 +297,7 @@ fn main() {
 }
 ```
 
-反例：为结构体Structure 实现特型Display，同时系统会自动为其实现特型ToString，在函数fmt 的实现中又调用
+反例：为结构体Structure 实现 trait Display，同时系统会自动为其实现 trait ToString，在函数fmt 的实现中又调用
 to_string 函数，这样导致递归调用，最终使得栈溢出。
 
 ```rust

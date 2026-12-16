@@ -19,7 +19,7 @@
 
 ### 规则7.3 供外部使用的API 应添加文档注释，包括：
 
-- a) unsafe 函数或特型添加如“///# Safety”；
+- a) unsafe 函数或 trait 添加如“///# Safety”；
 
 - 返回Result 类型的函数添加如“/// # Errors”；
 - 可能发生panic 的函数添加如“/// # Panics”。
