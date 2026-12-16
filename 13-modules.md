@@ -70,7 +70,7 @@ fn main() {
         // 未通过导入的模块名`ptr`调用，来源不清晰
         replace(Arc::make_mut(&mut rust).as_mut_ptr(), 'r')
     };
-    println!("{ }", b);
+    println!("{}", b);
     let _ = replace(&mut rust, a);
 ```
 
