@@ -19,7 +19,8 @@ Applied changes (tracked in GitHub issues in the main repository):
   to the C ABI and triggers the `missing_abi` warning).
 - (#1) Terminology: FFI `外部函数调用接口` -> `外部函数接口`; Chapter 12 and TOC
   `出错处理` -> `错误处理`; `块包` -> `crate`, `特型` -> `trait`,
-  `生存期` -> `生命周期`; added a note on keeping terms aligned with Rust docs.
+  `生存期` -> `生命周期`, `程序包` -> `包`, `程序项` -> `项`; added a note on
+  keeping terms aligned with Rust docs.
 - (#6) Rule 12: added the `?` operator to the rule and a positive example using `?`.
 - (#7) Aligned style rules: added normative-verb definitions and a rustfmt/Clippy
   alignment note in Chapter 5; tempered Rules 8.3.1, 8.3.3 and 8.4.2.
@@ -29,6 +30,16 @@ Applied changes (tracked in GitHub issues in the main repository):
 - (#10) Chapter 5: examples default to Rust 2024, third-party crates should be stated;
   marked `...` placeholders in Chapter 11 as pseudo-code; moved Rule 11.2 heading out
   of the code block.
+
+### Terminology rationale (#1)
+
+- `rust-lang-cn/book-cn` keeps Rust terms `crate` (e.g. `src/ch07-01-packages-and-crates.md`)
+  and `trait` (e.g. `src/ch10-02-traits.md`) in English, and uses `生命周期`
+  (e.g. `src/ch10-03-lifetime-syntax.md`), `包` (package) and `项` (item).
+- The English Rust Reference glossary (`doc.rust-lang.org/reference/glossary.html`)
+  has `CRATE` and `TRAIT` entries in English; it does not define Chinese translations.
+- Chinese Rust community usage commonly keeps `crate` and `trait` untranslated and
+  uses `生命周期`.
 
 Compare with the original transcription:
 
