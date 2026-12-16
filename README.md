@@ -40,8 +40,8 @@ This directory holds the Markdown transcription of the PDF, split by chapter. Th
 
 ## 提交纪律 / Commit discipline
 
-- 中文：提交信息一律用英文，且以 `(scope)` 开头，例如 `(docs) Add bilingual README`。建议 scope：`docs` / `fmt` / `en` / `meta` / `fix` / `chore`。历史提交不改写。
-- English: Commit messages must be in English and start with a `(scope)`, e.g. `(docs) Add bilingual README`. Suggested scopes: `docs`, `fmt`, `en`, `meta`, `fix`, `chore`. Existing history is not rewritten.
+- 中文：提交信息一律用英文，且以 `(scope)` 开头。**`(std)` 专门表示与标准有关的事项**——规则正文、正例/反例、表格、标准译本内容，以及对应的 issue 和 commit。其他 scope：`docs`（仓库说明）、`fmt`（排版）、`en`（英文出版流程）、`meta`（仓库元数据）、`fix`（修复）、`chore`。历史提交不改写。
+- English: Commit messages must be in English and start with a `(scope)`. **`(std)` is reserved for standard-related work** — rule text, examples, tables, translation of the standard, and the corresponding issues and commits. Other scopes: `docs`, `fmt`, `en`, `meta`, `fix`, `chore`. Existing history is not rewritten.
 
 ## 文件 / Files
 
