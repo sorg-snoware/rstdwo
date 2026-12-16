@@ -258,7 +258,7 @@ fn main() {
     unsafe {
 ```
 
-global = 200; // 如不使用unsafe则编译报错“use of mutable static”
+global = 200; // without unsafe: "use of mutable static" error
 
 ```rust
 println!("global is: {}", global);
@@ -279,7 +279,7 @@ fn main() {
     };  // active union field is num
 ```
 
-a.flag = true; // 此时活跃字段变为flag
+a.flag = true; // active field becomes flag
 
 ```rust
 // # Safety
@@ -362,7 +362,7 @@ macro_rules! ptr_to_val_good {
     ($ptr:expr) => {
 ```
 
-*$ptr // 没有使用unsafe包裹裸指针解引用操作
+*$ptr // raw pointer dereference not wrapped in unsafe
 
 ```rust
 };

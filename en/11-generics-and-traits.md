@@ -127,7 +127,7 @@ trait GetString {
 trait StringProcessor: GetString {
     fn print_upper(&self) {  // only calls supertrait GetString::get_str and std's to_uppercase
         let upper = self.get_str().to_uppercase();
-        println!("大写结果：{}", upper);
+        println!("uppercase: {}", upper);
     }
 }
 ```

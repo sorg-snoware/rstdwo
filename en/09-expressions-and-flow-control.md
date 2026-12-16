@@ -39,13 +39,13 @@ fn find_index(nums: &[i32], target: i32) -> Option<usize> {
         }
 ```
 
-index += 1; // 保证状态推进
+index += 1; // advance state
 
 ```rust
 }
 ```
 
-None // 路径2：边界耗尽后安全返回
+None // path 2: safe return after bounds exhausted
 
 ```rust
 }
@@ -62,7 +62,7 @@ fn sum_to(n: u32) -> u32 {
     }
 ```
 
-n + sum_to(n - 1) // 递归路径
+n + sum_to(n - 1) // recursive path
 
 ```rust
 }
@@ -77,7 +77,7 @@ fn process(data: &[i32]) {
         if data[i] < 0 {
 ```
 
-continue; // 未推进循环变量 i
+continue; // loop variable i is not advanced
 
 ```rust
 }

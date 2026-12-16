@@ -98,7 +98,7 @@ fn main() {
     if use_allocated_space().is_none() {
 ```
 
-eprintln!("内存分配失败");
+eprintln!("memory allocation failed");
 
 ```rust
 }
@@ -314,8 +314,8 @@ pub struct PacketHeader {
 
 <!-- PDF page 45 -->
 
-version: c_uint, // 4 字节
-type_: c_ushort, // 2 字节 length: c_ushort, // 2 字节
+version: c_uint, // 4 bytes
+type_: c_ushort, // 2 bytes length: c_ushort, // 2 bytes
 
 ```rust
 // packed: no padding; exactly 8 bytes
@@ -466,14 +466,14 @@ src_str: *const c_char,
     if dest_buf.is_null() {  // check dest buffer is non-null; return Err("destination pointer is null");
     }
     if src_str.is_null() {  // check source string is non-null
-        return Err("源字符串指针为空");
+        return Err("source string pointer is null");
     }
     let src_len = unsafe {
         strlen(src_str)  // if src_str lacks NUL, strlen reads out of bounds (caller error)
     };
     let total_needed = src_len + 1;  // compute total space (characters + NUL)
     if total_needed > dest_buf_len {  // check source length against buffer capacity
-        return Err("源数据长度（含终止符\\0）超出目标缓冲区容量，可能导致溢出");
+        return Err("source length including NUL exceeds destination capacity");
     }
     // # Safety // source and destination are non-null and length fits
     unsafe {

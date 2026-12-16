@@ -17,9 +17,9 @@ pub fn my_hygienic_macro(_input: TokenStream) -> TokenStream {
             fn _my_hygienic_internal_helper() -> i32 {
                 42
             }
-            println!("宏内变量 _my_hygienic_x: {}", _my_hygienic_x);
-            println!("宏内变量 _my_hygienic_local: {}", _my_hygienic_local);
-            println!("宏内函数返回值:{}", _my_hygienic_internal_helper());
+            println!("macro variable _my_hygienic_x: {}", _my_hygienic_x);
+            println!("macro variable _my_hygienic_local: {}", _my_hygienic_local);
+            println!("macro helper result: {}", _my_hygienic_internal_helper());
         }
     };
     expanded.into()
@@ -35,14 +35,14 @@ macro_rules! overwrite_var {
     ($var_name:ident) => {
         // ident carries the call-site syntax context, not the macro's
         let $var_name = 99;
-        println!("宏内覆盖后的 {}: {}", stringify!($var_name), $var_name);
+        println!("overwritten inside macro {}: {}", stringify!($var_name), $var_name);
     };
 }
 fn main() {
     let x = 10;  // outer x, SC = call site
 ```
 
-overwrite_var!(x); // 宏内用 x（调用处 SC）定义新变量，覆盖外部 x
+overwrite_var!(x); // macro defines x at call site, shadowing outer x
 
 ```rust
 println!("x: {}", x);  // prints x: 99; macro x shadows main's x
@@ -78,23 +78,23 @@ Positive example 1: Define a general `generic_ref` macro that takes a lifetime, 
 macro_rules! generic_ref {
 ```
 
-( // 匹配模式：生存期 + 泛型类型+ 变量名 + 初始值
-$lt:lifetime, // 捕获生存期（如 'a、'static）
-$gen:ty, // 捕获泛型类型（如 i32、String、Vec<i32>）
-$name:ident, // 捕获变量名（外部标识符）
-$val:expr // 捕获初始值表达式
+( // match pattern: lifetime + generic type + variable name + initial value
+$lt:lifetime, // capture lifetime (e.g. 'a, 'static)
+$gen:ty, // capture generic type (e.g. i32, String, Vec<i32>)
+$name:ident, // capture variable name (external identifier)
+$val:expr // capture initial value expression
 
 ```rust
 ) => {
     // macro logic: create a generic reference with lifetime
     let $name: &$lt $gen = &$val;
-    println!("生存期：{}，泛型类型：{}，变量{}={:?}", stringify!($lt), stringify!($gen),
+    println!("lifetime: {}, generic type: {}, variable {}={:?}", stringify!($lt), stringify!($gen),
     stringify!($name),$name);
 };
 }
 // define a function with lifetimes 'a and 'b
 fn demonstrate_lifetimes<'a, 'b>(n: &'a i32, s: &'b str) {
-    println!("\n--- 进入 demonstrate_lifetimes 函数 ---");
+    println!("\n--- entering demonstrate_lifetimes ---");
     generic_ref!('a, i32, n_ref, *n);
     generic_ref!('b, str, s_ref, *s);
 }
@@ -103,7 +103,7 @@ fn main() {
     let num = 100;
 ```
 
-generic_ref!('_, i32, num_ref, num); // 场景2：'static 生存期需要引用的是静态数据
+generic_ref!('_, i32, num_ref, num); // scenario 2: 'static requires static data
 
 ```rust
 let text = "hello rust";
@@ -112,7 +112,7 @@ generic_ref!('static, str, text_ref, *text);
 let vec = vec![1, 2, 3];
 ```
 
-generic_ref!('_, Vec<i32>, vec_ref, vec); // 场景4：调用带显式生存期的函数
+generic_ref!('_, Vec<i32>, vec_ref, vec); // scenario 4: call function with explicit lifetime
 
 ```rust
 let num = 999;
@@ -138,7 +138,7 @@ macro_rules! generic_ref {
             }
             // call with T=$t and argument $val
             let result = wrap::<$t>($val);
-            println!("带参数宏结果：{:?}", result);
+            println!("parameterised macro result: {:?}", result);
             result
         }
     };
@@ -193,7 +193,7 @@ Positive example: The declarative macro `create_vec_abs` takes any number of exp
 macro_rules! create_vec_abs {
 ```
 
-($($val:expr),*) => {{ // 绝对路径：::std::vec::Vec::new()，不依赖任何上下文
+($($val:expr),*) => {{ // absolute path ::std::vec::Vec::new(); no context dependency
 
 ```rust
 let mut v = ::std::vec::Vec::new();
@@ -221,7 +221,7 @@ Negative example 1: Define the declarative macro `new_map!`, which refers to `Ha
 macro_rules! new_map {
 ```
 
-() => { // 宏内部的相对路径不会在宏定义时解析，而是推迟到宏被调用的位置进行解析
+() => { // relative path is resolved at call site, not definition site
 
 ```rust
 HashMap::new()
@@ -301,7 +301,7 @@ macro_rules! helped {
     () => {
 ```
 
-helper!() // 调用模块内的宏时未使用$crate前缀
+helper!() // call without $crate prefix
 
 ```rust
 };
@@ -319,7 +319,7 @@ use a::helped; // import helped from crate a
 fn unit() {
 ```
 
-helped!(); // 编译报错：作用域中找不到宏helper
+helped!(); // compile error: macro helper not found
 
 ```rust
 }
@@ -343,7 +343,7 @@ macro_rules! helped {
             let mut max = i32::MIN;
 ```
 
-$(max = $crate::helper!(max, $a);)* // 使用“$crate::宏名”来指代同块包内的宏
+$(max = $crate::helper!(max, $a);)* // use $crate::macro_name for same-crate macros
 
 ```rust
 max

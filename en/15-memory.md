@@ -171,7 +171,7 @@ unsafe fn initialize(p: *mut Foo) {
     if !p.is_null() {
 ```
 
-(*p).data = 123; // 写入有效数据
+(*p).data = 123; // write valid data
 
 ```rust
 }

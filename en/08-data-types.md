@@ -95,7 +95,7 @@ Positive example 1: When converting from a lower-precision type to a higher-prec
 fn main() {
     let c: u16 = 512;
     let p = u64::from(c);
-    println!("转换后的值: {}", p);
+    println!("converted value: {}", p);
 }
 ```
 
@@ -234,7 +234,7 @@ if let Some(&num) = data.get(2) {
     println!("valid access {}", num);  // prints: valid access 300
 }
 else{
-    println!("访问越界，不会导致panic");
+    println!("out-of-bounds access will not panic");
 }
 // batch processing skips invalid indices
 let indices = [0, 3, 99];  // includes an invalid index
@@ -242,7 +242,7 @@ for &idx in &indices {
     if let Some(&val) = data.get(idx) {
 ```
 
-print!("{} ", val); // 输出: 100 400 }
+print!("{} ", val); // prints: 100 400 }
 
 ```rust
 }
@@ -309,7 +309,7 @@ impl fmt::Display for Structure {
     fn fmt(&self, f: &mut fmt::Formatter)-> fmt::Result {
 ```
 
-write!(f, "{}", self.to_string()) // self.to_string触发递归调用
+write!(f, "{}", self.to_string()) // self.to_string triggers recursion
 
 ```rust
 }

@@ -85,7 +85,7 @@ fn main (){
     struct Counter {
 ```
 
-val: Cell<usize>, // Cell<T>为非线程安全数据类型 }
+val: Cell<usize>, // Cell<T> is not thread-safe }
 
 ```rust
 // # Safety

@@ -23,7 +23,7 @@ Positive example 2: Define `LargeStruct` containing a `data` array of 1000 `i32`
 struct LargeStruct {
 ```
 
-data: [i32; 1000], // 包含复制代价大的数组
+data: [i32; 1000], // array that is expensive to copy
 
 ```rust
 }
@@ -98,7 +98,7 @@ Positive example: Define `Structure` carrying the result of an API response and 
 ```rust
 // annotate the struct with #[must_use], add a custom warning message(recommended for team collaboration)
 // the message clarifies the risk of ignoring the struct, clearer than the default generic message
-#[must_use = "该结构体承载接口返回结果，忽略会丢失状态码、业务数据/错误信息"]
+#[must_use = "carries API result; ignoring loses status, data or error info"]
 #[derive(Debug, Clone)]
 pub struct BusinessResponse {
     // business status code (200=success, non-200=failure) pub code: u32,
@@ -117,7 +117,7 @@ impl BusinessResponse {
         }
     }  // struct method simulating success (subject to #[must_use])
     pub fn success(data: &str) -> Self {
-        Self::new(200, "操作成功", Some(data))
+        Self::new(200, "operation succeeded", Some(data))
     }
     // struct method simulating failure (subject to #[must_use])
     pub fn error(code: u32, msg: &str) -> Self {
@@ -128,17 +128,17 @@ impl BusinessResponse {
 pub fn get_user_info(user_id: u64) -> BusinessResponse {
     // simulate business logic: user ID 0 fails, otherwise succeeds
     if user_id == 0 {
-        BusinessResponse::error(400, "用户ID不合法")
+        BusinessResponse::error(400, "invalid user ID")
     }
     else {
-        BusinessResponse::success(&format!("用户{}的信息：name=test, age=20", user_id))
+        BusinessResponse::success(&format!("user {} info: name=test, age=20", user_id))
     }
 }
 fn main() {
     // scenario 1: implicit ignore triggers warning (enforcement)
     // the following three lines trigger the custom #[must_use] warning
-    BusinessResponse::success("测试数据");
-    BusinessResponse::error(500, "服务器内部错误");
+    BusinessResponse::success("test data");
+    BusinessResponse::error(500, "internal server error");
     get_user_info(10086);
 ```
 
@@ -147,18 +147,18 @@ fn main() {
 ```rust
 // scenario 2: normal use, no warning (expected usage) let res = get_user_info(10086);
 if res.code == 200 {
-    println!("请求成功：{:?}", res.data);
+    println!("request succeeded: {:?}", res.data);
 }
 else {
 ```
 
-eprintln!("请求失败：{}", res.msg);
+eprintln!("request failed: {}", res.msg);
 
 ```rust
 }
 // scenario 3: explicit ignore, no warning (standard when justified) // bind with let _ = to show deliberate ignore, not omission
 let _ = get_user_info(0);
-let _ = BusinessResponse::new(200, "忽略无影响的结果", None);
+let _ = BusinessResponse::new(200, "ignored result has no effect", None);
 }
 ```
 
