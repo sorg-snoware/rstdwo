@@ -13,8 +13,9 @@
 ```rust
 use std::sync::atomic::{AtomicUsize, Ordering::SeqCst};
 const CONST_ATOM: AtomicUsize = AtomicUsize::new(12);
-fn main() { CONST_ATOM.store(6, SeqCst);
-assert_eq!(CONST_ATOM.load(SeqCst), 12);
+fn main() {
+    CONST_ATOM.store(6, SeqCst);
+    assert_eq!(CONST_ATOM.load(SeqCst), 12);
 ```
 
 <!-- PDF 页 15 -->
@@ -26,12 +27,12 @@ assert_eq!(CONST_ATOM.load(SeqCst), 12);
 
 ```rust
 fn main() {
-let min: i8 = i8::MIN;
-let max: u16 = u16::MAX;
-let x = std::f64::consts::PI;
-let y = std::f64::consts::FRAC_1_PI;
-let inf = f32::INFINITY;
-let neg_inf = f32::NEG_INFINITY;
+    let min: i8 = i8::MIN;
+    let max: u16 = u16::MAX;
+    let x = std::f64::consts::PI;
+    let y = std::f64::consts::FRAC_1_PI;
+    let inf = f32::INFINITY;
+    let neg_inf = f32::NEG_INFINITY;
 }
 ```
 
@@ -39,9 +40,10 @@ let neg_inf = f32::NEG_INFINITY;
 
 ```rust
 fn main() {
-let min: i8 = -128;
-let max: u16 = 65535; let x = 3.14_f64;
-let y = 1_f64 / x;
+    let min: i8 = -128;
+    let max: u16 = 65535;
+    let x = 3.14_f64;
+    let y = 1_f64 / x;
 }
 ```
 
@@ -53,13 +55,14 @@ let y = 1_f64 / x;
 
 ```rust
 fn main() {
-let (x, y) = (true, false);
-if x {
-println!("{}", x);
-} if !y {
-println!("y:{}", y);
-}
-assert!(!"a".is_empty());
+    let (x, y) = (true, false);
+    if x {
+        println!("{}", x);
+    }
+    if !y {
+        println!("y:{}", y);
+    }
+    assert!(!"a".is_empty());
 }
 ```
 
@@ -67,14 +70,15 @@ assert!(!"a".is_empty());
 
 ```rust
 fn main() {
-let (x, y) = (true, false);
-if x == true {
-println!("{x}");
-}
-if y == false { println!("y:{}", y);
-}
-assert_eq!("a".is_empty(), false);
-assert_ne!("a".is_empty(), true);
+    let (x, y) = (true, false);
+    if x == true {
+        println!("{x}");
+    }
+    if y == false {
+        println!("y:{}", y);
+    }
+    assert_eq!("a".is_empty(), false);
+    assert_ne!("a".is_empty(), true);
 }
 ```
 
@@ -90,9 +94,9 @@ assert_ne!("a".is_empty(), true);
 
 ```rust
 fn main() {
-let c: u16 = 512;
-let p = u64::from(c);
-println!("转换后的值: {}", p);
+    let c: u16 = 512;
+    let p = u64::from(c);
+    println!("转换后的值: {}", p);
 }
 ```
 
@@ -100,9 +104,9 @@ println!("转换后的值: {}", p);
 
 ```rust
 fn main() {
-let b: isize = 512;
-let y: Result<i8, _> = i8::try_from(b); // b=512超出了i8类型的范围，转换出错
-println!("{:?}", y); // 输出：Err(TryFromIntError(()))
+    let b: isize = 512;
+    let y: Result<i8, _> = i8::try_from(b);  // b=512超出了i8类型的范围，转换出错
+    println!("{:?}", y);  // 输出：Err(TryFromIntError(()))
 }
 ```
 
@@ -112,10 +116,10 @@ println!("{:?}", y); // 输出：Err(TryFromIntError(()))
 // Rust中的字符类型占4个字节，表示单个统一码（unicode）字符
 // 整数到字符的类型转换须保证整数值在字符类型的有效范围内，即[0,0xD7FF]和[0xE000,0x10FFFF]
 fn main() {
-let c = char::from(97u8); // 将u8类型数据转换为字符类型
-assert_eq!(c, 'a');
-let c = char::from_u32(0xDE01); // 将u32类型的统一码（unicode）转换为字符类型
-assert_eq!(c, None);
+    let c = char::from(97u8);  // 将u8类型数据转换为字符类型
+    assert_eq!(c, 'a');
+    let c = char::from_u32(0xDE01);  // 将u32类型的统一码（unicode）转换为字符类型
+    assert_eq!(c, None);
 }
 ```
 
@@ -123,10 +127,10 @@ assert_eq!(c, None);
 
 ```rust
 fn main() {
-let a: f64 = 64.0;
-let b: i64 = 10000;
-let _: f32 = a as f32; // 无精度损失
-let _: i16 = b as i16; // 无溢出风险
+    let a: f64 = 64.0;
+    let b: i64 = 10000;
+    let _: f32 = a as f32;  // 无精度损失
+    let _: i16 = b as i16;  // 无溢出风险
 }
 ```
 
@@ -136,9 +140,10 @@ let _: i16 = b as i16; // 无溢出风险
 
 ```rust
 fn main() {
-let i: u32 = 10;
-let f: f32 = 1.23;
-let i = 10u32; let f = 1.23f32;
+    let i: u32 = 10;
+    let f: f32 = 1.23;
+    let i = 10u32;
+    let f = 1.23f32;
 }
 ```
 
@@ -147,8 +152,8 @@ let i = 10u32; let f = 1.23f32;
 
 ```rust
 fn main() {
-let x = 2147483647; // 默认推导x为i32类型，2147483647是i32类型最大值
-let y = x + 1; // 发生溢出错误 println!("y: {}", y);
+    let x = 2147483647;  // 默认推导x为i32类型，2147483647是i32类型最大值
+    let y = x + 1;  // 发生溢出错误 println!("y: {}", y);
 }
 ```
 
@@ -167,19 +172,20 @@ let y = x + 1; // 发生溢出错误 println!("y: {}", y);
 
 ```rust
 fn test_integer_overflow() {
-// checked_abs: 非负数返回Some(原值)，负数返回Some(绝对值)；当值为i32::MIN 时返回 None（溢出）
-assert_eq!((-5i32).checked_abs(), Some(5));
-// saturating_add: 如果加法溢出则返回最大值，否则返回正确的结果
-assert_eq!(100i32.saturating_add(1), 101);
-let x: u8 = 255;
-// wrapping_add: 如果加法溢出，结果会“绕回”到 0，从而避免溢出错误
-let y = x.wrapping_add(1);
-println!("{:?}", y); // 输出0
-// saturating_add: 如果加法溢出则返回最大值，否则返回正确的结果
-let z = x.saturating_add(1); println!("{:?}", z); // 输出255
-// overflowing_add：返回一个元组，第一个值是计算结果，第二个值表示是否发生溢出
-let (result, did_overflow) = x.overflowing_add(1);
-println!("{:?}, {:?}", result, did_overflow); // 输出0, true
+    // checked_abs: 非负数返回Some(原值)，负数返回Some(绝对值)；当值为i32::MIN 时返回 None（溢出）
+    assert_eq!((-5i32).checked_abs(), Some(5));
+    // saturating_add: 如果加法溢出则返回最大值，否则返回正确的结果
+    assert_eq!(100i32.saturating_add(1), 101);
+    let x: u8 = 255;
+    // wrapping_add: 如果加法溢出，结果会“绕回”到 0，从而避免溢出错误
+    let y = x.wrapping_add(1);
+    println!("{:?}", y);  // 输出0
+    // saturating_add: 如果加法溢出则返回最大值，否则返回正确的结果
+    let z = x.saturating_add(1);
+    println!("{:?}", z);  // 输出255
+    // overflowing_add：返回一个元组，第一个值是计算结果，第二个值表示是否发生溢出
+    let (result, did_overflow) = x.overflowing_add(1);
+    println!("{:?}, {:?}", result, did_overflow);  // 输出0, true
 }
 ```
 
@@ -191,10 +197,10 @@ println!("{:?}, {:?}", result, did_overflow); // 输出0, true
 
 ```rust
 fn main() {
-let list: &[&str] = &["aa", "bb", "cc"];
-for item in list {
-println! ("{}", item);
-}
+    let list: &[&str] = &["aa", "bb", "cc"];
+    for item in list {
+        println! ("{}", item);
+    }
 }
 ```
 
@@ -202,10 +208,11 @@ println! ("{}", item);
 
 ```rust
 fn main() {
-let list: &[&str] = &["aa", "bb", "cc"];
-for i in 0..list.len()+1{ // 发生panic，下标超过了数组最大长度
-println!("{}", list[i]) ;
-} }
+    let list: &[&str] = &["aa", "bb", "cc"];
+    for i in 0..list.len()+1{  // 发生panic，下标超过了数组最大长度
+        println!("{}", list[i]);
+    }
+}
 ```
 
 ### 规则8.4.2 使用下标访问数组元素时，应使用get 方法避免下标越界。
@@ -221,18 +228,20 @@ let data = [100, 200, 300, 400];
 <!-- PDF 页 18 -->
 
 ```rust
-let index = 5; // 可能越界的索引 // get()配合默认值访问
+let index = 5;  // 可能越界的索引 // get()配合默认值访问
 let value = data.get(index).copied().unwrap_or(-1);
-println!("安全访问[{}] = {}", index, value); // 输出: 安全访问[5] = -1
+println!("安全访问[{}] = {}", index, value);  // 输出: 安全访问[5] = -1
 // 使用get( ) 配合条件判断
 if let Some(&num) = data.get(2) {
-println!("有效访问 {}", num); // 输出: 有效访问300
-} else{ println!("访问越界，不会导致panic");
+    println!("有效访问 {}", num);  // 输出: 有效访问300
+}
+else{
+    println!("访问越界，不会导致panic");
 }
 // 批量处理跳过无效索引
-let indices = [0, 3, 99]; // 包含无效索引
+let indices = [0, 3, 99];  // 包含无效索引
 for &idx in &indices {
-if let Some(&val) = data.get(idx) {
+    if let Some(&val) = data.get(idx) {
 ```
 
 print!("{} ", val); // 输出: 100 400 }
@@ -247,10 +256,11 @@ print!("{} ", val); // 输出: 100 400 }
 ```rust
 use rand::Rng;
 fn main() {
-let data = [100, 200, 300, 400];
-let idx =rand::rng().random_range(0..data.len());;
-let value = data[idx]; // 不会越界
-println!(" [{}]: {}",idx, value);
+    let data = [100, 200, 300, 400];
+    let idx =rand::rng().random_range(0..data.len());
+    ;
+    let value = data[idx];  // 不会越界
+    println!(" [{}]: {}",idx, value);
 }
 ```
 
@@ -258,11 +268,12 @@ println!(" [{}]: {}",idx, value);
 
 ```rust
 fn main() {
-fn get_index() -> usize {
-5 }
-let arr = [1, 2, 3, 4, 5];
-let index = get_index();
-println!("{}", arr[index]); // 发生panic，下标越界
+    fn get_index() -> usize {
+        5
+    }
+    let arr = [1, 2, 3, 4, 5];
+    let index = get_index();
+    println!("{}", arr[index]);  // 发生panic，下标越界
 }
 ```
 
@@ -276,12 +287,13 @@ println!("{}", arr[index]); // 发生panic，下标越界
 use std::fmt;
 struct Structure(i32);
 impl fmt::Display for Structure {
-fn fmt(&self, f: &mut fmt::Formatter) -> fmt::Result {
-write!(f, "{}", self.0) }
+    fn fmt(&self, f: &mut fmt::Formatter) -> fmt::Result {
+        write!(f, "{}", self.0)
+    }
 }
 fn main() {
-let s = Structure(10);
-println!("{}", s); // 输出：10
+    let s = Structure(10);
+    println!("{}", s);  // 输出：10
 }
 ```
 
@@ -296,7 +308,8 @@ use std::fmt;
 
 ```rust
 struct Structure(i32);
-impl fmt::Display for Structure { fn fmt(&self, f: &mut fmt::Formatter)-> fmt::Result {
+impl fmt::Display for Structure {
+    fn fmt(&self, f: &mut fmt::Formatter)-> fmt::Result {
 ```
 
 write!(f, "{}", self.to_string()) // self.to_string触发递归调用
@@ -317,7 +330,7 @@ Arc<T>替代Rc<Box<T>>。
 ```rust
 use std::rc::Rc;
 fn main() {
-let val = Rc::new(Box::new(0i32));
-println!("{val:?}");
+    let val = Rc::new(Box::new(0i32));
+    println!("{val:?}");
 }
 ```

@@ -32,7 +32,7 @@
 /// # Errors
 /// 文件路径不正确，文件无权限访问，文件内容不是有效UTF-8编码时将返回io::Error
 pub fn read(filename: &str) -> io::Result<String> {
-fs::read_to_string(&filename)
+    fs::read_to_string(&filename)
 }
 /// 计算两个整数相除的结果
 /// # Panics
@@ -43,16 +43,17 @@ fs::read_to_string(&filename)
 /// # 返回值
 /// 两个整数相除的结果pub fn divide_by(x: i32, y: i32) -> i32{
 if y == 0 {
-panic!("Cannot divide by 0")
-} else {
-x / y
+    panic!("Cannot divide by 0")
+}
+else {
+    x / y
 }
 }
 /// # Safety/// 将字节数组转为字符串切片，安全调用此函数的前提是：v是有效的Utf-8字节数组切片
 pub const unsafe fn from_utf8_unchecked(v: &[u8]) -> &str {
-unsafe {
-mem::transmute(v)
-}
+    unsafe {
+        mem::transmute(v)
+    }
 }
 ```
 

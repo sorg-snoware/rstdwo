@@ -12,13 +12,13 @@ RefCell<T>实现。
 须使用unsafe。
 
 ```rust
-const GPIOA_ODR: usize = 0x4000100c; // GPIOA寄存器地址
+const GPIOA_ODR: usize = 0x4000100c;  // GPIOA寄存器地址
 /// # Safety
 unsafe fn gpioa_odr_set(value: usize) {
-// 向指定内存地址写入数据需要 unsafe
-unsafe {
-ptr::write_volatile(GPIOA_ODR as *mut usize, value); // 写入GPIOA的ODR寄存器
-}
+    // 向指定内存地址写入数据需要 unsafe
+    unsafe {
+        ptr::write_volatile(GPIOA_ODR as *mut usize, value);  // 写入GPIOA的ODR寄存器
+    }
 }
 ```
 
@@ -27,22 +27,23 @@ ptr::write_volatile(GPIOA_ODR as *mut usize, value); // 写入GPIOA的ODR寄存�
 
 ```rust
 fn get_array_element_unsafe(arr: &[i32], index: usize) -> Option<&i32> {
-// 手动进行安全检查
-if index >= arr.len() {
-return None;
-}
-/// # Safety /// 已通过前置校验，小于数组长度，不存在越界风险
-unsafe {
+    // 手动进行安全检查
+    if index >= arr.len() {
+        return None;
+    }
+    /// # Safety /// 已通过前置校验，小于数组长度，不存在越界风险
+    unsafe {
 ```
 
 <!-- PDF 页 35 -->
 
 ```rust
 Some(&*arr.as_ptr().add(index))
-} }
+}
+}
 fn main() {
-let numbers = [1, 2, 3, 4];
-println!("{}", get_array_element_unsafe(&numbers, 5));
+    let numbers = [1, 2, 3, 4];
+    println!("{}", get_array_element_unsafe(&numbers, 5));
 }
 ```
 
@@ -55,22 +56,23 @@ println!("{}", get_array_element_unsafe(&numbers, 5));
 ```rust
 use std::ffi::c_char;
 unsafe extern "C" {
-fn strlen(s: *const c_char) -> usize; // C标准库函数strlen
+    fn strlen(s: *const c_char) -> usize;  // C标准库函数strlen
 }
 // 获取字符串 s 的长度 fn get_c_string_length_good(s: &str)-> usize {
 if s.is_empty() {
-return 0;
+    return 0;
 }
 let c_str = std::ffi::CString::new(s).unwrap();
 let ptr = c_str.as_ptr();
 // # Safety
-let len = unsafe { // unsafe 代码块仅包裹 unsafe 操作
-strlen(ptr) // 调用C函数strlen，是唯一的unsafe操作
+let len = unsafe {  // unsafe 代码块仅包裹 unsafe 操作
+    strlen(ptr)  // 调用C函数strlen，是唯一的unsafe操作
 };
 len
 }
 fn main() {
-let s = "hello world"; println!("Length: {}", get_c_string_length_good(s));
+    let s = "hello world";
+    println!("Length: {}", get_c_string_length_good(s));
 }
 ```
 
@@ -83,13 +85,19 @@ unsafe函数，且需要符合的安全前置条件不同，因此须为每个�
 // 操作系统初始化伪代码 unsafe fn init_good() {
 // # Safety
 // 内存管理模块初始化需符合的安全条件
-unsafe { memory_init() }; //初始化内存管理模块
+unsafe {
+    memory_init()
+};  //初始化内存管理模块
 // # Safety:
 // 中断管理模块初始化需符合的安全条件
-unsafe { irq_init() }; // 初始化中断管理模块
+unsafe {
+    irq_init()
+};  // 初始化中断管理模块
 // # Safety
 // 定时器管理模块初始化需符合安全条件
-unsafe { timer_init() }; // 初始化定时器管理模块
+unsafe {
+    timer_init()
+};  // 初始化定时器管理模块
 }
 ```
 
@@ -97,27 +105,28 @@ unsafe { timer_init() }; // 初始化定时器管理模块
 
 ```rust
 use std::ffi::c_char; unsafe extern "C" {
-fn strlen(s: *const c_char) -> usize; // C标准库函数 strlen
+fn strlen(s: *const c_char) -> usize;  // C标准库函数 strlen
 ```
 
 <!-- PDF 页 36 -->
 
 ```rust
-}// 获取字符串 s 的长度
+}  // 获取字符串 s 的长度
 fn get_c_string_length_bad(s: &str) -> usize {
-unsafe { // unsafe 中包含了安全操作
-if s.is_empty() {
-return 0;
+    unsafe {  // unsafe 中包含了安全操作
+        if s.is_empty() {
+            return 0;
+        }
+        /// # Safety
+        let c_str = std::ffi::CString::new(s).unwrap();
+        let ptr = c_str.as_ptr();
+        let len = strlen(ptr);  // 调用 C 函数 strlen 是唯一的 unsafe 操作
+        len
+    }
 }
-/// # Safety
-let c_str = std::ffi::CString::new(s).unwrap();
-let ptr = c_str.as_ptr();
-let len = strlen(ptr); // 调用 C 函数 strlen 是唯一的 unsafe 操作
-len
-}
-}fn main() {
-let s = "hello world";
-println!("Length: {}", get_c_string_length_bad(s));
+fn main() {
+    let s = "hello world";
+    println!("Length: {}", get_c_string_length_bad(s));
 }
 ```
 
@@ -127,13 +136,13 @@ unsafe函数，且需要符合的安全前置条件不同。但init_bad将三个
 
 ```rust
 unsafe fn init_bad() {
-// # Safety
-// 同时列举三个模块初始化需符合的安全条件
-unsafe {
-memory_init(); // 初始化内存管理模块
-irq_init(); // 初始化中断管理模块
-timer_init(); // 初始化定时器管理模块 }
-}
+    // # Safety
+    // 同时列举三个模块初始化需符合的安全条件
+    unsafe {
+        memory_init();  // 初始化内存管理模块
+        irq_init();  // 初始化中断管理模块
+        timer_init();  // 初始化定时器管理模块 }
+    }
 ```
 
 ### 规则15.1.3 内部执行非安全操作且自身未符合安全前置条件的函数，应标记为unsafe 函数。
@@ -142,20 +151,20 @@ timer_init(); // 初始化定时器管理模块 }
 全性等安全条件的校验，因此须被标记为unsafe函数。
 
 ```rust
-pub unsafe fn read_volatile<T>(src: *const T) -> T { // 函数执行非安全操作，且未符合安全前置条件，因此标记为unsafe函数
-/// # Safety
-unsafe {
-// 仅执行了内存对齐检查
-ub_checks::assert_unsafe_precondition!(
-check_language_ub,
-"ptr::read_volatile requires that the pointer argument is aligned",
-(
-addr: *const () = src as *const (), align: usize = align_of::<T>(),
-) => ub_checks::maybe_is_aligned(addr, align)
-);
-// 未执行对指针有效性、线程安全性等安全条件的校验
-intrinsics::volatile_load(src)
-}
+pub unsafe fn read_volatile<T>(src: *const T) -> T {  // 函数执行非安全操作，且未符合安全前置条件，因此标记为unsafe函数
+    /// # Safety
+    unsafe {
+        // 仅执行了内存对齐检查
+        ub_checks::assert_unsafe_precondition!(
+        check_language_ub,
+        "ptr::read_volatile requires that the pointer argument is aligned",
+        (
+        addr: *const () = src as *const (), align: usize = align_of::<T>(),
+        ) => ub_checks::maybe_is_aligned(addr, align)
+        );
+        // 未执行对指针有效性、线程安全性等安全条件的校验
+        intrinsics::volatile_load(src)
+    }
 }
 ```
 
@@ -169,20 +178,22 @@ unsafe函数。
 ```rust
 /// # Safety
 pub unsafe trait GlobalAlloc {
-unsafe fn alloc(&self, layout: Layout) -> *mut u8; // 内存分配
-unsafe fn dealloc(&self, ptr: *mut u8, layout: Layout); // 内存释放
+    unsafe fn alloc(&self, layout: Layout) -> *mut u8;  // 内存分配
+    unsafe fn dealloc(&self, ptr: *mut u8, layout: Layout);  // 内存释放
 }
 /// # Safety
 // Rust标准库对alloc的实现，用unsafe标记了alloc
 pub unsafe fn alloc(layout: Layout) -> *mut u8 {
-unsafe {
-__rust_no_alloc_shim_is_unstable_v2();
-__rust_alloc(layout.size(), layout.align())
-}
+    unsafe {
+        __rust_no_alloc_shim_is_unstable_v2();
+        __rust_alloc(layout.size(), layout.align())
+    }
 }
 /// # Safety // Rust标准库对dealloc的实现，用unsafe标记了dealloc
 pub unsafe fn dealloc(ptr: *mut u8, layout: Layout) {
-unsafe { __rust_dealloc(ptr, layout.size(), layout.align()) }
+    unsafe {
+        __rust_dealloc(ptr, layout.size(), layout.align())
+    }
 }
 ```
 
@@ -204,12 +215,13 @@ s1 + s2
 ```rust
 use std::ptr::copy_nonoverlapping;
 // # Safety
-unsafe fn slice_clone_to_vec<T: Copy>(s: &[T]) -> Vec<T> { // 已符合内部安全前置条件，不需要再使用unsafe标记
-let mut vec: Vec<T> = Vec::with_capacity(s.len());
-unsafe {
-copy_nonoverlapping(s.as_ptr(), vec.as_mut_ptr(), s.len()); // 将切片s中的内容复制到vec
-vec.set_len(s.len()); // 设置vec的长度
-} vec
+unsafe fn slice_clone_to_vec<T: Copy>(s: &[T]) -> Vec<T> {  // 已符合内部安全前置条件，不需要再使用unsafe标记
+    let mut vec: Vec<T> = Vec::with_capacity(s.len());
+    unsafe {
+        copy_nonoverlapping(s.as_ptr(), vec.as_mut_ptr(), s.len());  // 将切片s中的内容复制到vec
+        vec.set_len(s.len());  // 设置vec的长度
+    }
+    vec
 }
 ```
 
@@ -226,7 +238,7 @@ f) FFI的调用。
 
 ```rust
 fn main() {
-let num = 5;
+    let num = 5;
 ```
 
 <!-- PDF 页 38 -->
@@ -234,7 +246,7 @@ let num = 5;
 ```rust
 let ptr: *const i32 = &num;
 // # Safety unsafe {
-println!("num is: {}", *ptr); // 如不使用unsafe则编译报错“dereference of raw pointer”
+println!("num is: {}", *ptr);  // 如不使用unsafe则编译报错“dereference of raw pointer”
 }
 }
 ```
@@ -243,11 +255,12 @@ println!("num is: {}", *ptr); // 如不使用unsafe则编译报错“dereference
 码块内执行。
 
 ```rust
-fn main() { let a = vec![1, 2, 3];
-// # Safety
-unsafe {
-println!("{}", a.get_unchecked(1)); // 如不使用unsafe则编译报错“call to unsafe function”
-}
+fn main() {
+    let a = vec![1, 2, 3];
+    // # Safety
+    unsafe {
+        println!("{}", a.get_unchecked(1));  // 如不使用unsafe则编译报错“call to unsafe function”
+    }
 }
 ```
 
@@ -255,10 +268,10 @@ println!("{}", a.get_unchecked(1)); // 如不使用unsafe则编译报错“call 
 程安全性，因此可变静态变量的读写操作须在unsafe代码块内执行。
 
 ```rust
-static mut global: i32 = 100; // 可变静态变量
+static mut global: i32 = 100;  // 可变静态变量
 fn main() {
-// # Safety
-unsafe {
+    // # Safety
+    unsafe {
 ```
 
 global = 200; // 如不使用unsafe则编译报错“use of mutable static”
@@ -274,11 +287,13 @@ println!("global is: {}", global);
 
 ```rust
 union Test {
-num: i32,
-flag: bool,
+    num: i32,
+    flag: bool,
 }
 fn main() {
-let mut a: Test = Test { num: 100 }; // 此时联合体a的活跃字段为num
+    let mut a: Test = Test {
+        num: 100
+    };  // 此时联合体a的活跃字段为num
 ```
 
 a.flag = true; // 此时活跃字段变为flag
@@ -286,7 +301,7 @@ a.flag = true; // 此时活跃字段变为flag
 ```rust
 // # Safety
 unsafe {
-println!("{}", a.flag); // 如不使用unsafe则编译报错“access to union field”
+    println!("{}", a.flag);  // 如不使用unsafe则编译报错“access to union field”
 }
 }
 ```
@@ -297,18 +312,19 @@ println!("{}", a.flag); // 如不使用unsafe则编译报错“access to union f
 
 ```rust
 fn main() {
-let num1: u64 = 100;
-let num2: u64 = 250;
-let result: u64;
-// # Safety
-unsafe { // 如不使用unsafe则编译报错
-core::arch::asm!(
-"add rax, rsi",
-lateout("rax") result,
-in("rax") num1,
-in("rsi") num2,
-);
-} println!("{} + {} = {}", num1, num2,result);
+    let num1: u64 = 100;
+    let num2: u64 = 250;
+    let result: u64;
+    // # Safety
+    unsafe {  // 如不使用unsafe则编译报错
+        core::arch::asm!(
+        "add rax, rsi",
+        lateout("rax") result,
+        in("rax") num1,
+        in("rsi") num2,
+        );
+    }
+    println!("{} + {} = {}", num1, num2,result);
 }
 ```
 
@@ -329,25 +345,31 @@ in("rsi") num2,
 use std::cell::UnsafeCell;
 // 封装UnsafeCell
 struct MyCell<T> {
-value: UnsafeCell<T>,
+    value: UnsafeCell<T>,
 }
-impl<T: Copy> MyCell<T> { fn new(value: T) -> Self {
-MyCell { value: UnsafeCell::new(value) }
+impl<T: Copy> MyCell<T> {
+    fn new(value: T) -> Self {
+        MyCell {
+            value: UnsafeCell::new(value)
+        }
+    }
+    fn get(&self) -> T {
+        // 只进行裸指针的读取，不产生别名引用
+        unsafe {
+            *self.value.get()
+        }
+    }
+    fn set(&self, new_value: T) {
+        // 由于没有任何引用指向内部数据，直接覆盖写入是安全的
+        unsafe {
+            *self.value.get() = new_value;
+        }
+    }
 }
-fn get(&self) -> T {
-// 只进行裸指针的读取，不产生别名引用
-unsafe { *self.value.get() }
-}
-fn set(&self, new_value: T) {
-// 由于没有任何引用指向内部数据，直接覆盖写入是安全的
-unsafe {
-*self.value.get() = new_value;
-}
-}
-} fn main() {
-let my_cell = MyCell::new(10);
-my_cell.set(20); // 内部通过 unsafe 修改了值
-println!("Value: {}", my_cell.get()); // 输出 20
+fn main() {
+    let my_cell = MyCell::new(10);
+    my_cell.set(20);  // 内部通过 unsafe 修改了值
+    println!("Value: {}", my_cell.get());  // 输出 20
 }
 ```
 
@@ -359,7 +381,7 @@ unsafe代码块中。
 
 ```rust
 macro_rules! ptr_to_val_good {
-($ptr:expr) => {
+    ($ptr:expr) => {
 ```
 
 *$ptr // 没有使用unsafe包裹裸指针解引用操作
@@ -368,13 +390,14 @@ macro_rules! ptr_to_val_good {
 };
 }
 fn main() {
-let null_ptr: *const i32 = std::ptr::null();
-// # Safety
-unsafe { // 调用者需在unsafe块内调用ptr_to_val_good，从而明确此处需进行安全检查
-if !null_ptr.is_null() {
-let _ = ptr_to_val_good!(null_ptr); // 已验证null_ptr不为空
+    let null_ptr: *const i32 = std::ptr::null();
+    // # Safety
+    unsafe {  // 调用者需在unsafe块内调用ptr_to_val_good，从而明确此处需进行安全检查
+        if !null_ptr.is_null() {
+            let _ = ptr_to_val_good!(null_ptr);  // 已验证null_ptr不为空
+        }
+    }
 }
-} }
 ```
 
 <!-- PDF 页 40 -->
@@ -384,13 +407,17 @@ let _ = ptr_to_val_good!(null_ptr); // 已验证null_ptr不为空
 
 ```rust
 macro_rules! ptr_to_val_bad {
-($ptr:expr) => {
-// # Safety
-// 内部包含unsafe操作，但外部调用ptr_to_val_bad时没有使用unsafe标记
-unsafe { *$ptr }
-};
-}fn main() {
-let null_ptr: *const i32 = std::ptr::null();
-// 调用者误以为宏可以被安全调用，但参数为空指针将触发panic
-let _ = ptr_to_val_bad!(null_ptr); }
+    ($ptr:expr) => {
+        // # Safety
+        // 内部包含unsafe操作，但外部调用ptr_to_val_bad时没有使用unsafe标记
+        unsafe {
+            *$ptr
+        }
+    };
+}
+fn main() {
+    let null_ptr: *const i32 = std::ptr::null();
+    // 调用者误以为宏可以被安全调用，但参数为空指针将触发panic
+    let _ = ptr_to_val_bad!(null_ptr);
+}
 ```

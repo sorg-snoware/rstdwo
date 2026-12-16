@@ -16,18 +16,19 @@ use std::ptr;
 <!-- PDF 页 28 -->
 
 ```rust
-fn main() { let mut values = [1_i32, 2_i32, 3_i32];
-// # Safety
-// values.as_mut_ptr() 指向数组第一个元素，该元素已初始化、地址有效且对齐
-// 因此可安全地使用 ptr::replace 替换该位置的值
-let old_first = unsafe {
-ptr::replace(values.as_mut_ptr(), 10)
-};
-// 通过模块名前缀mem::replace调用，明确该replace来自std::mem 模块
-let old_second = mem::replace(&mut values[1], 20);
-println!("old_first: {}", old_first);
-println!("old_second: {}", old_second);
-println!("values: {:?}", values);
+fn main() {
+    let mut values = [1_i32, 2_i32, 3_i32];
+    // # Safety
+    // values.as_mut_ptr() 指向数组第一个元素，该元素已初始化、地址有效且对齐
+    // 因此可安全地使用 ptr::replace 替换该位置的值
+    let old_first = unsafe {
+        ptr::replace(values.as_mut_ptr(), 10)
+    };
+    // 通过模块名前缀mem::replace调用，明确该replace来自std::mem 模块
+    let old_second = mem::replace(&mut values[1], 20);
+    println!("old_first: {}", old_first);
+    println!("old_second: {}", old_second);
+    println!("values: {:?}", values);
 }
 ```
 
@@ -39,17 +40,18 @@ println!("values: {:?}", values);
 use std::ptr;
 use std::mem;
 use std::sync::Arc;
-fn main() { // `Arc`是标准库常用类型，按惯例可不加前缀
-let mut rust = Arc::new(vec!['r', 'u', 's', 't']);
-let a = rust.clone();
-// # Safety
-let b = unsafe {
-// 通过导入的模块名`ptr`调用，来源清晰
-ptr::replace(Arc::make_mut(&mut rust).as_mut_ptr(), 'r')
-}; println!("{:?}", b);
-// 通过导入的模块名`mem`调用，来源清晰
-let _ = mem::replace(&mut rust, a);
-println!("{:?}", rust);
+fn main() {  // `Arc`是标准库常用类型，按惯例可不加前缀
+    let mut rust = Arc::new(vec!['r', 'u', 's', 't']);
+    let a = rust.clone();
+    // # Safety
+    let b = unsafe {
+        // 通过导入的模块名`ptr`调用，来源清晰
+        ptr::replace(Arc::make_mut(&mut rust).as_mut_ptr(), 'r')
+    };
+    println!("{:?}", b);
+    // 通过导入的模块名`mem`调用，来源清晰
+    let _ = mem::replace(&mut rust, a);
+    println!("{:?}", rust);
 }
 ```
 
@@ -60,14 +62,16 @@ use std::ptr::*;
 use std::mem::*;
 use std::sync::Arc;
 fn main() {
-// `Arc`是标准库常用类型，使用时可不加前缀
-let mut rust = Arc::new(vec!['b', 'u', 's', 't']); let a = rust.clone();
-// # Safety
-let b = unsafe {
-// 未通过导入的模块名`ptr`调用，来源不清晰
-replace(Arc::make_mut(&mut rust).as_mut_ptr(), 'r')
-};
-println!("{ }", b); let _ = replace(&mut rust, a);
+    // `Arc`是标准库常用类型，使用时可不加前缀
+    let mut rust = Arc::new(vec!['b', 'u', 's', 't']);
+    let a = rust.clone();
+    // # Safety
+    let b = unsafe {
+        // 未通过导入的模块名`ptr`调用，来源不清晰
+        replace(Arc::make_mut(&mut rust).as_mut_ptr(), 'r')
+    };
+    println!("{ }", b);
+    let _ = replace(&mut rust, a);
 ```
 
 <!-- PDF 页 29 -->

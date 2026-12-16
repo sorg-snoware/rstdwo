@@ -12,25 +12,27 @@
 
 ```rust
 pub fn main() {
-// 使用match对不同情况做出针对性处理，有利于定位问题
-// CONFIG_PATH为本地用于输入的配置文件路径
-let config_content = match std::fs::read_to_string(CONFIG_PATH) { Ok(content) => content,
-Err(e) => {
-use std::io::ErrorKind;
-match e.kind() {
-ErrorKind::NotFound => {
-// 处理文件未找到的情况
+    // 使用match对不同情况做出针对性处理，有利于定位问题
+    // CONFIG_PATH为本地用于输入的配置文件路径
+    let config_content = match std::fs::read_to_string(CONFIG_PATH) {
+        Ok(content) => content,
+        Err(e) => {
+            use std::io::ErrorKind;
+            match e.kind() {
+                ErrorKind::NotFound => {
+                    // 处理文件未找到的情况
+                }
+                ErrorKind::PermissionDenied => {
+                    // 处理文件权限不足的情况
+                }
+                _ => {
+                    // 处理其他错误
+                }
+            }
+            return;
+        }
+    };
 }
-ErrorKind::PermissionDenied => {
-// 处理文件权限不足的情况
-}
-_ => {
-// 处理其他错误
-}
-}
-return;
-}
-}; }
 ```
 
 正例2：当确认操作不会失败时（如已知字符串“42”可以安全解析为整数），使用unwrap()可以直接获取结果，简
@@ -38,9 +40,10 @@ return;
 
 ```rust
 fn main() {
-// 在确认解析成功的情况下，可以使用unwrap()
-let number_str = "42";
-let number = number_str.parse::<i32>().unwrap(); println!("Parsed number is: {}",number);
+    // 在确认解析成功的情况下，可以使用unwrap()
+    let number_str = "42";
+    let number = number_str.parse::<i32>().unwrap();
+    println!("Parsed number is: {}",number);
 }
 ```
 
@@ -50,7 +53,7 @@ let number = number_str.parse::<i32>().unwrap(); println!("Parsed number is: {}"
 ```rust
 use std::fs::File;
 use std::io::Write; fn write_config() {
-let mut file = File::create("config.txt").unwrap(); // 若无写权限将 panic
-file.write_all(b"mode=release").unwrap(); // 若磁盘已满将 panic
+let mut file = File::create("config.txt").unwrap();  // 若无写权限将 panic
+file.write_all(b"mode=release").unwrap();  // 若磁盘已满将 panic
 }
 ```

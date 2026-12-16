@@ -45,19 +45,20 @@
 即实现“借用->借用”的所有权语义。
 
 ```rust
-fn main() { #[derive(Debug)]
-struct X;
-impl X {
-fn as_str(&self) -> &'static str {
-"X"
-}
-}
-let x = X;
-let result = x.as_str(); // x 以借用的方式调用方法as_str()，x 仍然有效
-println!("{}", result); // 输出“str”，说明从X->&str 的类型转换成功完成
-println!("{:?}", x); // 输出"X"，说明结构体实例x 对其值的所有权未发生转移
-drop(x); // x 被销毁
-println!("{}", result); // 输出“str”，说明静态生存期不受x 生存期约束 }
+fn main() {
+    #[derive(Debug)]
+    struct X;
+    impl X {
+        fn as_str(&self) -> &'static str {
+            "X"
+        }
+    }
+    let x = X;
+    let result = x.as_str();  // x 以借用的方式调用方法as_str()，x 仍然有效
+    println!("{}", result);  // 输出“str”，说明从X->&str 的类型转换成功完成
+    println!("{:?}", x);  // 输出"X"，说明结构体实例x 对其值的所有权未发生转移
+    drop(x);  // x 被销毁
+    println!("{}", result);  // 输出“str”，说明静态生存期不受x 生存期约束 }
 ```
 
 正例2：构建to_my_string 类型转换函数，其参数&self 表明将借用结构体实例，返回字符串并赋予result，即实现
@@ -65,21 +66,22 @@ println!("{}", result); // 输出“str”，说明静态生存期不受x 生存
 
 ```rust
 fn main() {
-#[derive(Debug)]
-struct X();
-static S: &str = "str";
+    #[derive(Debug)]
+    struct X();
+    static S: &str = "str";
 ```
 
 <!-- PDF 页 12 -->
 
 ```rust
-impl X { fn to_my_string(&self) -> String{ // 借用->所有权的函数声明(非Copy类型)
-S.to_string () // to_my_string()方法将S转换成字符串
-}
+impl X {
+    fn to_my_string(&self) -> String{  // 借用->所有权的函数声明(非Copy类型)
+        S.to_string ()  // to_my_string()方法将S转换成字符串
+    }
 }
 let x = X();
-let result = x.to_my_string(); // x以借用的方式调用to_my_string()，x仍然有效
-println!("{}", result); // 输出"str"，说明从X->string的类型转换成功完成 println!("{:?}", x); // 输出"X"，说明结构体实例x对其值的所有权未发生转移
+let result = x.to_my_string();  // x以借用的方式调用to_my_string()，x仍然有效
+println!("{}", result);  // 输出"str"，说明从X->string的类型转换成功完成 println!("{:?}", x); // 输出"X"，说明结构体实例x对其值的所有权未发生转移
 }
 ```
 
@@ -89,16 +91,17 @@ println!("{}", result); // 输出"str"，说明从X->string的类型转换成功
 ```rust
 // 当转换函数获取了self 的所有权时，宜使用into_为前缀
 fn main() {
-#[derive(Debug)]
-struct X();
-static S: &str = "str";
-impl X {
-fn into_my_string(self) -> String { // 拥有->拥有的函数声明(非Copy 类型)
-S.to_string() }
-}
-let x = X();
-let result = x.into_my_string(); // x 的所有权转移给into_my_string()的self 变量
-println!("{}", result); // 输出" str"，说明从X->String 的类型转换成功完成
+    #[derive(Debug)]
+    struct X();
+    static S: &str = "str";
+    impl X {
+        fn into_my_string(self) -> String {  // 拥有->拥有的函数声明(非Copy 类型)
+            S.to_string()
+        }
+    }
+    let x = X();
+    let result = x.into_my_string();  // x 的所有权转移给into_my_string()的self 变量
+    println!("{}", result);  // 输出" str"，说明从X->String 的类型转换成功完成
 }
 ```
 
@@ -108,17 +111,18 @@ println!("{}", result); // 输出" str"，说明从X->String 的类型转换成�
 
 ```rust
 fn main() {
-#[derive(Debug)]
-struct X();
-static S: &str = "str";
-impl X {
-fn as_str(self) -> &'static str { // 值传递导致所有权转移到函数内部
-S
-}
-} let x = X();
-let result = x.as_str(); // 不必要的所有权转移导致x 不再可用
-println!("{}", result);
-println!("{:?}", x); // 编译报错：value used here after move
+    #[derive(Debug)]
+    struct X();
+    static S: &str = "str";
+    impl X {
+        fn as_str(self) -> &'static str {  // 值传递导致所有权转移到函数内部
+            S
+        }
+    }
+    let x = X();
+    let result = x.as_str();  // 不必要的所有权转移导致x 不再可用
+    println!("{}", result);
+    println!("{:?}", x);  // 编译报错：value used here after move
 }
 ```
 
@@ -128,14 +132,15 @@ println!("{:?}", x); // 编译报错：value used here after move
 
 ```rust
 fn main() {
-#[derive(Debug)] struct X();
-static S: &str = "str";
-impl X {
-fn to_my_string(&mut self) -> String { // 可变引用作为参数易出错，须改为&self
-S.to_string() }
-}
-let mut x = X(); // 定义x 为不可变变量，与to_ my_string 的参数不符
-println!("{}", x.to_my_string());
+    #[derive(Debug)] struct X();
+    static S: &str = "str";
+    impl X {
+        fn to_my_string(&mut self) -> String {  // 可变引用作为参数易出错，须改为&self
+            S.to_string()
+        }
+    }
+    let mut x = X();  // 定义x 为不可变变量，与to_ my_string 的参数不符
+    println!("{}", x.to_my_string());
 }
 ```
 
@@ -143,16 +148,17 @@ println!("{}", x.to_my_string());
 
 ```rust
 fn main() {
-#[derive(Debug)]
-struct X();
-static S: &str = "str"; impl X {
-fn into_my_string(&self) -> String { // 引用作为参数导致调用者一直可用，须改为self
-S.to_string()
-}
-}
-let x = X();
-let result = x.into_my_string(); // x 的所有权未转移
-let result1 = x.into_my_string(); // 编译通过，再次成功使用x
-println!("{:?}", x); // 编译通过，可多次使用x，不符合into_函数预期
+    #[derive(Debug)]
+    struct X();
+    static S: &str = "str";
+    impl X {
+        fn into_my_string(&self) -> String {  // 引用作为参数导致调用者一直可用，须改为self
+            S.to_string()
+        }
+    }
+    let x = X();
+    let result = x.into_my_string();  // x 的所有权未转移
+    let result1 = x.into_my_string();  // 编译通过，再次成功使用x
+    println!("{:?}", x);  // 编译通过，可多次使用x，不符合into_函数预期
 }
 ```

@@ -6,11 +6,12 @@
 加简洁安全。
 
 ```rust
-fn main() { let opt: Option<i32> = Some(42);
-let Some(value) = opt else {
-return;
-};
-println!("Option value: {}", value);
+fn main() {
+    let opt: Option<i32> = Some(42);
+    let Some(value) = opt else {
+        return;
+    };
+    println!("Option value: {}", value);
 }
 ```
 
@@ -19,11 +20,11 @@ panic，且代码繁琐。
 
 ```rust
 fn main() {
-let opt: Option<i32> = Some(42);
-if opt.is_some() {
-let value = opt.unwrap(); // 如果opt的值在判断后又被更改，可能会发生panic
-println!("Option value: {}", value);
-}
+    let opt: Option<i32> = Some(42);
+    if opt.is_some() {
+        let value = opt.unwrap();  // 如果opt的值在判断后又被更改，可能会发生panic
+        println!("Option value: {}", value);
+    }
 }
 ```
 
@@ -33,10 +34,11 @@ println!("Option value: {}", value);
 
 ```rust
 fn find_index(nums: &[i32], target: i32) -> Option<usize> {
-let mut index = 0;
-while index < nums.len() {
-if nums[index] == target { return Some(index);// 路径1：找到目标立即返回
-}
+    let mut index = 0;
+    while index < nums.len() {
+        if nums[index] == target {
+            return Some(index);  // 路径1：找到目标立即返回
+        }
 ```
 
 index += 1; // 保证状态推进
@@ -48,15 +50,17 @@ index += 1; // 保证状态推进
 None // 路径2：边界耗尽后安全返回
 
 ```rust
-} 正例2:递归定义了覆盖边界的退出条件且参数单调收敛，所有路径最终都会终止。
+}
+正例2:递归定义了覆盖边界的退出条件且参数单调收敛，所有路径最终都会终止。
 ```
 
 <!-- PDF 页 20 -->
 
 ```rust
 fn sum_to(n: u32) -> u32 {
-if n == 0 { return 0; // 安全退出条件
-}
+    if n == 0 {
+        return 0;  // 安全退出条件
+    }
 ```
 
 n + sum_to(n - 1) // 递归路径
@@ -68,9 +72,10 @@ n + sum_to(n - 1) // 递归路径
 反例：在某些分支中未更新循环变量，导致存在可能永不终止的执行路径。
 
 ```rust
-fn process(data: &[i32]) { let mut i = 0;
-while i < data.len() {
-if data[i] < 0 {
+fn process(data: &[i32]) {
+    let mut i = 0;
+    while i < data.len() {
+        if data[i] < 0 {
 ```
 
 continue; // 未推进循环变量 i
@@ -88,9 +93,9 @@ i += 1;
 
 ```rust
 fn main() {
-let a= (1 << 2) + 3; // 1左移两位后加3
-println!("{}", a);
-let a= (-1i32).abs(); // 先计算-1，然后调用 abs() println!("{}", a);
+    let a= (1 << 2) + 3;  // 1左移两位后加3
+    println!("{}", a);
+    let a= (-1i32).abs();  // 先计算-1，然后调用 abs() println!("{}", a);
 }
 ```
 
@@ -98,8 +103,8 @@ let a= (-1i32).abs(); // 先计算-1，然后调用 abs() println!("{}", a);
 
 ```rust
 fn main() {
-let a = 1 << 2 + 3; // 可能会被误解为先移位后加法，实际是先加法后移位
-println!("{}",a);
-let b = -1i32.abs(); // 计算顺序是1先取绝对值再取反，而不是1先取反再取绝对值 println!("{}", b);
+    let a = 1 << 2 + 3;  // 可能会被误解为先移位后加法，实际是先加法后移位
+    println!("{}",a);
+    let b = -1i32.abs();  // 计算顺序是1先取绝对值再取反，而不是1先取反再取绝对值 println!("{}", b);
 }
 ```

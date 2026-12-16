@@ -8,8 +8,8 @@
 ```rust
 #[derive(Hash, PartialEq, Eq)]
 struct Employee {
-uid: u32,
-name: String,
+    uid: u32,
+    name: String,
 }
 ```
 
@@ -23,21 +23,24 @@ name: String,
 // 自动派生时，可通过impl手动实现对应特型。
 use std::hash::{Hash, Hasher};
 #[derive(Eq)]
-struct Employee { uid: u32,
-name: String,
+struct Employee {
+    uid: u32,
+    name: String,
 ```
 
 <!-- PDF 页 24 -->
 
 ```rust
-}impl PartialEq for Employee {
-fn eq(&self, other: &Self) -> bool {
-self.uid == other.uid
 }
+impl PartialEq for Employee {
+    fn eq(&self, other: &Self) -> bool {
+        self.uid == other.uid
+    }
 }
 impl Hash for Employee {
-fn hash<H: Hasher>(&self, state: &mut H) {
-self.uid.hash(state) }
+    fn hash<H: Hasher>(&self, state: &mut H) {
+        self.uid.hash(state)
+    }
 }
 ```
 
@@ -46,14 +49,16 @@ impl手动实现的PartialEq仅基于uid字段定义相等性，这会导致相�
 
 ```rust
 #[derive(Hash, Eq)]
-struct Employee { uid: u32,
-name: String,
+struct Employee {
+    uid: u32,
+    name: String,
 }
 impl PartialEq for Employee {
-fn eq(&self, other: &Self) -> bool {
-self.uid == other.uid
+    fn eq(&self, other: &Self) -> bool {
+        self.uid == other.uid
+    }
 }
-}规则11.2 特型应具有单一职责，且其内部每个方法应围绕该职责实现单一功能。
+规则11.2 特型应具有单一职责，且其内部每个方法应围绕该职责实现单一功能。
 ```
 
 正例：特型Clone的职责是“为类型定义复制行为”，其中clone方法仅用于创建当前实例的复制，clone_from方法仅用
@@ -61,9 +66,11 @@ self.uid == other.uid
 
 ```rust
 pub trait Clone: Sized {
-// 创建当前实例的复制
-fn clone(&self) -> Self; // 将源实例的内容复制并赋值到当前实例
-fn clone_from(&mut self, source: &Self) { ... }
+    // 创建当前实例的复制
+    fn clone(&self) -> Self;  // 将源实例的内容复制并赋值到当前实例
+    fn clone_from(&mut self, source: &Self) {
+        ...
+    }
 }
 ```
 
@@ -72,9 +79,9 @@ fn clone_from(&mut self, source: &Self) { ... }
 
 ```rust
 trait DataProcessor {
-// 职责1：数据持久化（保存到文件） fn save_to_file(&self, path: &str) -> std::io::Result<()>;
-// 职责2：数据格式化（转为JSON），与职责1无直接关联
-fn to_json(&self) -> String;
+    // 职责1：数据持久化（保存到文件） fn save_to_file(&self, path: &str) -> std::io::Result<()>;
+    // 职责2：数据格式化（转为JSON），与职责1无直接关联
+    fn to_json(&self) -> String;
 }
 ```
 
@@ -85,21 +92,22 @@ fn to_json(&self) -> String;
 
 ```rust
 pub trait Iterator {
-type Item;
-fn next(&mut self) -> Option<Self::Item>;
-fn fold<T, F>(mut self, init: T, mut f: F) -> T
-where Self: Sized,
-F: FnMut(T, Self::Item) -> T,
+    type Item;
+    fn next(&mut self) -> Option<Self::Item>;
+    fn fold<T, F>(mut self, init: T, mut f: F) -> T
+    where Self: Sized,
+    F: FnMut(T, Self::Item) -> T,
 ```
 
 <!-- PDF 页 25 -->
 
 ```rust
 {
-let mut accum = init; while let Some(x) = self.next(){ // 仅使用特型Iterator中定义的方法next和关联类型Item
-accum = f(accum, x);
-}
-accum
+    let mut accum = init;
+    while let Some(x) = self.next(){  // 仅使用特型Iterator中定义的方法next和关联类型Item
+        accum = f(accum, x);
+    }
+    accum
 }
 }
 ```
@@ -108,10 +116,10 @@ accum
 
 ```rust
 pub trait BufRead: Read {
-fn fill_buf(&mut self) -> Result<&[u8]>;
-fn has_data_left(&mut self) -> Result<bool> {
-self.fill_buf().map(|b| !b.is_empty()) // 仅使用自身定义的fill_buf方法和标准库中的map方法
-}
+    fn fill_buf(&mut self) -> Result<&[u8]>;
+    fn has_data_left(&mut self) -> Result<bool> {
+        self.fill_buf().map(|b| !b.is_empty())  // 仅使用自身定义的fill_buf方法和标准库中的map方法
+    }
 }
 ```
 
@@ -121,14 +129,14 @@ self.fill_buf().map(|b| !b.is_empty()) // 仅使用自身定义的fill_buf方法
 ```rust
 // 获取字符串
 trait GetString {
-fn get_str(&self) -> &str;
+    fn get_str(&self) -> &str;
 }
 // 实现字符串的大写转换与打印
 trait StringProcessor: GetString {
-fn print_upper(&self) { // 仅调用了超特型GetString的get_str方法和标准库中的to_uppercase方法
-let upper = self.get_str().to_uppercase();
-println!("大写结果：{}", upper);
-}
+    fn print_upper(&self) {  // 仅调用了超特型GetString的get_str方法和标准库中的to_uppercase方法
+        let upper = self.get_str().to_uppercase();
+        println!("大写结果：{}", upper);
+    }
 }
 ```
 
@@ -143,8 +151,8 @@ get_str 方法来获取原始字符串，因此仅为StringProcessor 添加GetSt
 正例1：泛型函数print_to_string仅要求泛型变量t具备to_string()方法，而该方法由特型ToString提供，因此只需为泛 型添加实现功能所必需的特型ToString约束，无冗余，能够提升泛型函数print_to_string的复用性。
 
 ```rust
-fn print_to_string<T: ToString>(t: T) { // 仅保留必需的ToString约束
-println!("{}", t.to_string()); // 若不添加ToString约束，则无法调用to_string方法，编译报错
+fn print_to_string<T: ToString>(t: T) {  // 仅保留必需的ToString约束
+    println!("{}", t.to_string());  // 若不添加ToString约束，则无法调用to_string方法，编译报错
 }
 ```
 
@@ -154,25 +162,30 @@ Adapter依赖。除了特型Adapter之外，无其他冗余依赖，能够在实
 
 ```rust
 pub trait Adapter<T> {
-fn offset() -> usize; // 计算链表节点相对持有该节点的结构体首地址的偏移
+    fn offset() -> usize;  // 计算链表节点相对持有该节点的结构体首地址的偏移
 }
 // 侵入式链表节点结构体
-pub struct ListHead<T, A: Adapter<T>> { // 为实现owner方法的功能，需要对泛型参数A添加Adapter依赖 prev: Option<NonNull< ListHead<T, A>>>,
-tail: Option<NonNull< ListHead<T, A>>>,
+pub struct ListHead<T, A: Adapter<T>> {  // 为实现owner方法的功能，需要对泛型参数A添加Adapter依赖 prev: Option<NonNull< ListHead<T, A>>>,
+    tail: Option<NonNull< ListHead<T, A>>>,
 ```
 
 <!-- PDF 页 26 -->
 
 ```rust
-}impl<T, A: Adapter<T>> ListHead<T,A> {
-// 根据链表节点的地址，计算出持有该节点的结构体的首地址
-pub fn owner(&self) -> &T {
-let ptr = self as *const _ as *const u8;
-// # Safety
-let base = unsafe { ptr.sub(A::offset()) as *const T }; // 依赖特型Adapter的约束
-unsafe { &*base }
 }
-... ...
+impl<T, A: Adapter<T>> ListHead<T,A> {
+    // 根据链表节点的地址，计算出持有该节点的结构体的首地址
+    pub fn owner(&self) -> &T {
+        let ptr = self as *const _ as *const u8;
+        // # Safety
+        let base = unsafe {
+            ptr.sub(A::offset()) as *const T
+        };  // 依赖特型Adapter的约束
+        unsafe {
+            &*base
+        }
+    }
+    ... ...
 }
 ```
 
@@ -182,7 +195,7 @@ unsafe { &*base }
 ```rust
 // 添加了Debug + Clone 冗余约束
 fn print_to_string<T: ToString + std::fmt::Debug + Clone>(t: T) {
-println!("{}", t.to_string());
+    println!("{}", t.to_string());
 }
 ```
 
@@ -193,22 +206,23 @@ println!("{}", t.to_string());
 
 ```rust
 struct UserId(String);
-impl From<&str> for UserId { fn from(value: &str) -> Self {
-UserId(value.to_string())
-}
+impl From<&str> for UserId {
+    fn from(value: &str) -> Self {
+        UserId(value.to_string())
+    }
 }
 impl From<String> for UserId {
-fn from(value: String) -> Self {
-UserId(value)
-}
+    fn from(value: String) -> Self {
+        UserId(value)
+    }
 }
 fn register<T: Into<UserId>>(id: T) {
-let user_id: UserId = id.into();
-println!("Register user: {}", user_id.0);
+    let user_id: UserId = id.into();
+    println!("Register user: {}", user_id.0);
 }
 fn main() {
-register("alice"); // &str 自动转换
-register(String::from("bob")); // String 也可转换}
+    register("alice");  // &str 自动转换
+    register(String::from("bob"));  // String 也可转换}
 ```
 
 反例：在泛型限定中仅使用了From<&str>，而没有使用Into<UserId>，限制了转换方向并削弱了调用方的灵活性。
@@ -216,12 +230,13 @@ register(String::from("bob")); // String 也可转换}
 ```rust
 struct UserId(String);
 impl From<&str> for UserId {
-fn from(value: &str) -> Self {
-UserId(value.to_string()) }
+    fn from(value: &str) -> Self {
+        UserId(value.to_string())
+    }
 }
 // 错误示例
 fn register<T: From<&str>>(id: T) {
-let user_id = T::from("alice");
-println!("Register user");
+    let user_id = T::from("alice");
+    println!("Register user");
 }
 ```

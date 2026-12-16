@@ -10,17 +10,20 @@ use proc_macro::TokenStream;
 use quote::quote;
 #[proc_macro]
 pub fn my_hygienic_macro(_input: TokenStream) -> TokenStream {
-// 宏内定义的私有变量和函数通过添加 _my_hygienic_的本宏专属前缀与外部隔离
-let expanded = quote! {
-{ // 独立词法作用域
-let _my_hygienic_x = 999;
-let _my_hygienic_local = "hello from hygienic macro";
-fn _my_hygienic_internal_helper() -> i32 { 42 }
-println!("宏内变量 _my_hygienic_x: {}", _my_hygienic_x);
-println!("宏内变量 _my_hygienic_local: {}", _my_hygienic_local); println!("宏内函数返回值:{}", _my_hygienic_internal_helper());
-}
-};
-expanded.into()
+    // 宏内定义的私有变量和函数通过添加 _my_hygienic_的本宏专属前缀与外部隔离
+    let expanded = quote! {
+        {  // 独立词法作用域
+            let _my_hygienic_x = 999;
+            let _my_hygienic_local = "hello from hygienic macro";
+            fn _my_hygienic_internal_helper() -> i32 {
+                42
+            }
+            println!("宏内变量 _my_hygienic_x: {}", _my_hygienic_x);
+            println!("宏内变量 _my_hygienic_local: {}", _my_hygienic_local);
+            println!("宏内函数返回值:{}", _my_hygienic_internal_helper());
+        }
+    };
+    expanded.into()
 }
 ```
 
@@ -31,20 +34,20 @@ expanded.into()
 
 ```rust
 macro_rules! overwrite_var {
-($var_name:ident) => {
-// ident片段说明符使得$var_name携带的是调用处的语法上下文，而非宏的语法上下文
-let $var_name = 99;
-println!("宏内覆盖后的 {}: {}", stringify!($var_name), $var_name);
-};
+    ($var_name:ident) => {
+        // ident片段说明符使得$var_name携带的是调用处的语法上下文，而非宏的语法上下文
+        let $var_name = 99;
+        println!("宏内覆盖后的 {}: {}", stringify!($var_name), $var_name);
+    };
 }
 fn main() {
-let x = 10; // 外部x，SC =调用处
+    let x = 10;  // 外部x，SC =调用处
 ```
 
 overwrite_var!(x); // 宏内用 x（调用处 SC）定义新变量，覆盖外部 x
 
 ```rust
-println!("x: {}", x); // 输出x: 99，宏内的x遮蔽了main函数中的x，所以输出不是10而是99
+println!("x: {}", x);  // 输出x: 99，宏内的x遮蔽了main函数中的x，所以输出不是10而是99
 }
 ```
 
@@ -87,20 +90,21 @@ $val:expr // 捕获初始值表达式
 
 ```rust
 ) => {
-// 宏内逻辑：创建带生存期的泛型引用
-let $name: &$lt $gen = &$val; println!("生存期：{}，泛型类型：{}，变量{}={:?}", stringify!($lt), stringify!($gen),
-stringify!($name),$name);
+    // 宏内逻辑：创建带生存期的泛型引用
+    let $name: &$lt $gen = &$val;
+    println!("生存期：{}，泛型类型：{}，变量{}={:?}", stringify!($lt), stringify!($gen),
+    stringify!($name),$name);
 };
 }
 // 定义一个带有生存期参数 'a 和 'b 的函数
 fn demonstrate_lifetimes<'a, 'b>(n: &'a i32, s: &'b str) {
-println!("\n--- 进入 demonstrate_lifetimes 函数 ---");
-generic_ref!('a, i32, n_ref, *n);
-generic_ref!('b, str, s_ref, *s);
+    println!("\n--- 进入 demonstrate_lifetimes 函数 ---");
+    generic_ref!('a, i32, n_ref, *n);
+    generic_ref!('b, str, s_ref, *s);
 }
 fn main() {
-// 场景1：使用通配符生存期 '_ 让编译器自动推断
-let num = 100;
+    // 场景1：使用通配符生存期 '_ 让编译器自动推断
+    let num = 100;
 ```
 
 generic_ref!('_, i32, num_ref, num); // 场景2：'static 生存期需要引用的是静态数据
@@ -122,7 +126,8 @@ let num = 999;
 
 ```rust
 let hello = "Hello explicit lifetimes";
-demonstrate_lifetimes(&num, hello); }
+demonstrate_lifetimes(&num, hello);
+}
 ```
 
 正例2：定义一个通用的generic_ref宏，通过参数接收表达式（$val）、生存期标识符（$l）、目标类型（$t），在宏
@@ -131,23 +136,26 @@ demonstrate_lifetimes(&num, hello); }
 
 ```rust
 macro_rules! generic_ref {
-($val:expr, $l:lifetime, $t:ty) => {
-{
-// 使用传入的参数定义函数：$l 作为生存期参数名
-fn wrap<$l, T>(v: &$l T) -> &$l T { v }
-// 调用函数，显式指定泛型T为传入的$t，函数参数为传入的$val
-let result = wrap::<$t>($val);
-println!("带参数宏结果：{:?}", result);
-result
-} };
+    ($val:expr, $l:lifetime, $t:ty) => {
+        {
+            // 使用传入的参数定义函数：$l 作为生存期参数名
+            fn wrap<$l, T>(v: &$l T) -> &$l T {
+                v
+            }
+            // 调用函数，显式指定泛型T为传入的$t，函数参数为传入的$val
+            let result = wrap::<$t>($val);
+            println!("带参数宏结果：{:?}", result);
+            result
+        }
+    };
 }
 fn main() {
-// 场景1：传入'a作为生存期参数名，i32作为类型
-let x = 42;
-generic_ref!(&x, 'a, i32);
-// 场景2：传入'b作为生存期参数名，字符串切片作为类型
-let s = "hello";
-generic_ref!(&s, 'b, &str);
+    // 场景1：传入'a作为生存期参数名，i32作为类型
+    let x = 42;
+    generic_ref!(&x, 'a, i32);
+    // 场景2：传入'b作为生存期参数名，字符串切片作为类型
+    let s = "hello";
+    generic_ref!(&s, 'b, &str);
 }
 ```
 
@@ -157,18 +165,23 @@ generic_ref!(&s, 'b, &str);
 
 ```rust
 macro_rules! hardcoded_bad {
-($val:expr) => {{
-// 硬编码：在宏内定义泛型函数，并在调用处显式指定泛型为 T
-fn wrap<'a, T>(v: &'a T) -> &'a T { v }
-// 关键错误：这里的T是宏展开生成的隔离标识符，与外部作用域隔离
-// 外部无法为T指定具体类型，也无法通过上下文推断T的类型，编译期类型解析失败
-let _r = wrap::<T>($val);
-println!("{:?}", _r);
-}}; }
+    ($val:expr) => {
+        {
+            // 硬编码：在宏内定义泛型函数，并在调用处显式指定泛型为 T
+            fn wrap<'a, T>(v: &'a T) -> &'a T {
+                v
+            }
+            // 关键错误：这里的T是宏展开生成的隔离标识符，与外部作用域隔离
+            // 外部无法为T指定具体类型，也无法通过上下文推断T的类型，编译期类型解析失败
+            let _r = wrap::<T>($val);
+            println!("{:?}", _r);
+        }
+    };
+}
 fn main() {
-let s = "hello".to_string();
-// 编译报错：宏内硬编码的T是隔离标识符，与外部无关联，编译器无法推断类型
-hardcoded_bad!(&s);
+    let s = "hello".to_string();
+    // 编译报错：宏内硬编码的T是隔离标识符，与外部无关联，编译器无法推断类型
+    hardcoded_bad!(&s);
 }
 ```
 
@@ -195,19 +208,21 @@ macro_rules! create_vec_abs {
 
 ```rust
 let mut v = ::std::vec::Vec::new();
-$(v.push($val);)*
+$(v.push($val);
+)*
 v
-}};
+}
+};
 }
 fn main() {
-// 场景1：调用处无任何导入 → 正常运行
-let v1 = create_vec_abs!(1,2,3);
-println!("v1: {:?}", v1); // 输出：v1: [1,2,3]
-// 场景2：显式导入std的预导入模块 → 仍正常运行
-// 因使用绝对路径，即使调用处上下文偏离默认状态，仍能正常运行
-use std::prelude::v1::*;
-let v2 = create_vec_abs!(4,5,6);
-println!("v2: {:?}", v2); // 输出：v2: [4,5,6] }
+    // 场景1：调用处无任何导入 → 正常运行
+    let v1 = create_vec_abs!(1,2,3);
+    println!("v1: {:?}", v1);  // 输出：v1: [1,2,3]
+    // 场景2：显式导入std的预导入模块 → 仍正常运行
+    // 因使用绝对路径，即使调用处上下文偏离默认状态，仍能正常运行
+    use std::prelude::v1::*;
+    let v2 = create_vec_abs!(4,5,6);
+    println!("v2: {:?}", v2);  // 输出：v2: [4,5,6] }
 ```
 
 反例1：定义new_map!声明宏，宏内以相对路径引用标准库std::collections模块下的HashMap类型及其new方法；main
@@ -225,11 +240,11 @@ HashMap::new()
 };
 }
 fn main() {
-// 编译出错的原因：当前作用域没有导入HashMap，因此编译器无法解析HashMap::new()中的
-// HashMap，直接抛出“未解析的名称”编译错误 // 导入HashMap的语句是：usestd::collections::HashMap;
-let mut m = new_map!(); // 在此处展开宏并解析hashmap，由于未将其导入，所以编译出错
-m.insert("key", "value");
-println!("{:?}", m);
+    // 编译出错的原因：当前作用域没有导入HashMap，因此编译器无法解析HashMap::new()中的
+    // HashMap，直接抛出“未解析的名称”编译错误 // 导入HashMap的语句是：usestd::collections::HashMap;
+    let mut m = new_map!();  // 在此处展开宏并解析hashmap，由于未将其导入，所以编译出错
+    m.insert("key", "value");
+    println!("{:?}", m);
 }
 ```
 
@@ -241,27 +256,32 @@ println!("{:?}", m);
 // 宏在调用点进行路径解析依赖调用上下文，如不使用绝对路径将错误地绑定到上下文的当前路径中
 // 宏定义：使用相对路径std::vec::Vec
 macro_rules! create_vec_alias {
-($($val:expr),*) => {{
-// 相对路径：std::vec::Vec，若当前作用域存在名为std的项，则解析失败
-let mut v = std::vec::Vec::new(); $(v.push($val);)*
-v
-}};
+    ($($val:expr),*) => {
+        {
+            // 相对路径：std::vec::Vec，若当前作用域存在名为std的项，则解析失败
+            let mut v = std::vec::Vec::new();
+            $(v.push($val);
+            )*
+            v
+        }
+    };
 }
 fn main() {
-// 场景1：无同名 std → 正常
-let v1 = create_vec_alias!(1, 2, 3);
-println!("{:?}", v1);
-// 场景2：调用点定义同名模块 → 宏展开失败
+    // 场景1：无同名 std → 正常
+    let v1 = create_vec_alias!(1, 2, 3);
+    println!("{:?}", v1);
+    // 场景2：调用点定义同名模块 → 宏展开失败
 ```
 
 <!-- PDF 页 33 -->
 
 ```rust
 mod std {
-pub mod vec { pub struct Vec;
-}
-// 编译失败：解析到的是本地 std::vec::Vec
-// let v2 = create_vec_alias!(4, 5, 6);
+    pub mod vec {
+        pub struct Vec;
+    }
+    // 编译失败：解析到的是本地 std::vec::Vec
+    // let v2 = create_vec_alias!(4, 5, 6);
 }
 }
 ```
@@ -278,10 +298,13 @@ pub mod vec { pub struct Vec;
 // 块包inner_macros 的模块 utils 中定义导出宏 mod utils {
 #[macro_export]
 macro_rules! inner_helper {
-($x:expr) => { $x * 2 };
+    ($x:expr) => {
+        $x * 2
+    };
 }
 }
-fn main() { println!("{}", inner_helper!(5));// 输出!10，正常运行
+fn main() {
+    println!("{}", inner_helper!(5));  // 输出!10，正常运行
 }
 ```
 
@@ -291,7 +314,8 @@ fn main() { println!("{}", inner_helper!(5));// 输出!10，正常运行
 ```rust
 // 块包a
 #[macro_export]
-macro_rules! helped { () => {
+macro_rules! helped {
+    () => {
 ```
 
 helper!() // 调用模块内的宏时未使用$crate前缀
@@ -301,8 +325,11 @@ helper!() // 调用模块内的宏时未使用$crate前缀
 }
 #[macro_export]
 macro_rules! helper {
-() => {{
-("help") }};
+    () => {
+        {
+            ("help")
+        }
+    };
 }
 // 块包b使用块包a的两个宏
 use a::helped; // 导入块包a中的宏helped
@@ -331,27 +358,34 @@ helped!(); // 编译报错：作用域中找不到宏helper
 
 ```rust
 macro_rules! helped {
-($($a:expr),*) => {{ let mut max = i32::MIN;
+    ($($a:expr),*) => {
+        {
+            let mut max = i32::MIN;
 ```
 
 $(max = $crate::helper!(max, $a);)* // 使用“$crate::宏名”来指代同块包内的宏
 
 ```rust
 max
-}};
+}
+};
 }
 #[macro_export]
 macro_rules! helper {
-($a:expr, $b:expr) => {{ if $a >= $b {
-$a
-} else {
-$b
-}
-}};
-}// 以下代码在块包use_help中
+    ($a:expr, $b:expr) => {
+        {
+            if $a >= $b {
+                $a
+            }
+            else {
+                $b
+            }
+        }
+    };
+}  // 以下代码在块包use_help中
 use helper_macro::helped; // 使用“use 块包名::宏名”导入宏helped
 fn main() {
-println!("{}", helped!(1,2,3,4,5,1,1,1,3,8,9,0)); // 使用宏名直接调用宏
+    println!("{}", helped!(1,2,3,4,5,1,1,1,3,8,9,0));  // 使用宏名直接调用宏
 }
 ```
 
