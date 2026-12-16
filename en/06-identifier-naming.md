@@ -53,11 +53,11 @@ fn main() {
         }
     }
     let x = X;
-    let result = x.as_str();  // x 以借用的方式调用方法as_str()，x 仍然有效
-    println!("{}", result);  // 输出“str”，说明从X->&str 的类型转换成功完成
-    println!("{:?}", x);  // 输出"X"，说明结构体实例x 对其值的所有权未发生转移
-    drop(x);  // x 被销毁
-    println!("{}", result);  // 输出“str”，说明静态生存期不受x 生存期约束 }
+    let result = x.as_str();  // x calls the method by borrowingas_str(), x remains valid
+    println!("{}", result);  // prints"str"; shows X->&str conversion completed
+    println!("{:?}", x);  // prints"X"; shows ownership of the struct instance's value was not transferred
+    drop(x);  // x is dropped
+    println!("{}", result);  // prints"str"; static lifetime is not constrained by x }
 }
 ```
 
@@ -74,32 +74,32 @@ fn main() {
 
 ```rust
 impl X {
-    fn to_my_string(&self) -> String{  // 借用->所有权的函数声明(非Copy类型)
-        S.to_string ()  // to_my_string()方法将S转换成字符串
+    fn to_my_string(&self) -> String{  // borrow -> owned function declaration (non-Copy type)
+        S.to_string ()  // to_my_string()method convertsSinto a String
     }
 }
 let x = X();
-let result = x.to_my_string();  // x以借用的方式调用to_my_string()，x仍然有效
-println!("{}", result);  // 输出"str"，说明从X->string的类型转换成功完成 println!("{:?}", x); // 输出"X"，说明结构体实例x对其值的所有权未发生转移
+let result = x.to_my_string();  // xcalls by borrowingto_my_string(), xremains valid
+println!("{}", result);  // prints"str"; shows X->string conversion completed println!("{:?}", x); // prints"X"; shows ownership was not transferred
 }
 ```
 
 Positive example 3: Build an `into_my_string` function whose parameter is `self`, indicating that the caller's ownership is transferred to `self`. A `String` is returned and assigned to `result`, implementing "owned -> owned" ownership semantics.
 
 ```rust
-// 当转换函数获取了self 的所有权时，宜使用into_为前缀
+// when a conversion function takes ownership of self, prefer the into_ prefix
 fn main() {
     #[derive(Debug)]
     struct X();
     static S: &str = "str";
     impl X {
-        fn into_my_string(self) -> String {  // 拥有->拥有的函数声明(非Copy 类型)
+        fn into_my_string(self) -> String {  // owned -> owned function declaration (non-Copy type)
             S.to_string()
         }
     }
     let x = X();
-    let result = x.into_my_string();  // x 的所有权转移给into_my_string()的self 变量
-    println!("{}", result);  // 输出" str"，说明从X->String 的类型转换成功完成
+    let result = x.into_my_string();  // x's ownership is transferred to into_my_string()'s self
+    println!("{}", result);  // prints" str"; shows X->String conversion completed
 }
 ```
 
@@ -111,14 +111,14 @@ fn main() {
     struct X();
     static S: &str = "str";
     impl X {
-        fn as_str(self) -> &'static str {  // 值传递导致所有权转移到函数内部
+        fn as_str(self) -> &'static str {  // pass-by-value transfers ownership into the function
             S
         }
     }
     let x = X();
-    let result = x.as_str();  // 不必要的所有权转移导致x 不再可用
+    let result = x.as_str();  // unnecessary ownership transfer makes x unusable
     println!("{}", result);
-    println!("{:?}", x);  // 编译报错：value used here after move
+    println!("{:?}", x);  // compile error: value used here after move
 }
 ```
 
@@ -131,11 +131,11 @@ fn main() {
     #[derive(Debug)] struct X();
     static S: &str = "str";
     impl X {
-        fn to_my_string(&mut self) -> String {  // 可变引用作为参数易出错，须改为&self
+        fn to_my_string(&mut self) -> String {  // mutable reference as parametererror-prone, must be changed to&self
             S.to_string()
         }
     }
-    let mut x = X();  // 定义x 为不可变变量，与to_ my_string 的参数不符
+    let mut x = X();  // x is immutable, which does not match to_my_string's parameter
     println!("{}", x.to_my_string());
 }
 ```
@@ -148,13 +148,13 @@ fn main() {
     struct X();
     static S: &str = "str";
     impl X {
-        fn into_my_string(&self) -> String {  // 引用作为参数导致调用者一直可用，须改为self
+        fn into_my_string(&self) -> String {  // a reference parameter leaves the caller usable; change it to self
             S.to_string()
         }
     }
     let x = X();
-    let result = x.into_my_string();  // x 的所有权未转移
-    let result1 = x.into_my_string();  // 编译通过，再次成功使用x
-    println!("{:?}", x);  // 编译通过，可多次使用x，不符合into_函数预期
+    let result = x.into_my_string();  // x's ownership was not transferred
+    let result1 = x.into_my_string();  // compiles, successfully use againx
+    println!("{:?}", x);  // compiles and x can be used repeatedly; does not meet into_ expectations
 }
 ```

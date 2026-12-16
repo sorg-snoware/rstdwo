@@ -11,12 +11,12 @@ NOTE 2: In Rust, traits for low-level memory management, traits for raw-pointer 
 Positive example: The function `gpioa_odr_set` writes to a register of GPIOA to control its state. The operation directly accesses the memory address of a hardware register, which safe Rust cannot express. The compiler cannot verify the validity or writability of the address or the value written, so `unsafe` is required.
 
 ```rust
-const GPIOA_ODR: usize = 0x4000100c;  // GPIOA寄存器地址
+const GPIOA_ODR: usize = 0x4000100c;  // GPIOA register address
 /// # Safety
 unsafe fn gpioa_odr_set(value: usize) {
-    // 向指定内存地址写入数据需要 unsafe
+    // writing to the address requires unsafe
     unsafe {
-        ptr::write_volatile(GPIOA_ODR as *mut usize, value);  // 写入GPIOA的ODR寄存器
+        ptr::write_volatile(GPIOA_ODR as *mut usize, value);  // write GPIOA ODR register
     }
 }
 ```
@@ -25,11 +25,11 @@ Negative example: The function `get_array_element_unsafe` abuses `unsafe` to acc
 
 ```rust
 fn get_array_element_unsafe(arr: &[i32], index: usize) -> Option<&i32> {
-    // 手动进行安全检查
+    // perform manual safety checks
     if index >= arr.len() {
         return None;
     }
-    /// # Safety /// 已通过前置校验，小于数组长度，不存在越界风险
+    /// # Safety /// prechecked below length; no out-of-bounds risk
     unsafe {
 ```
 
@@ -52,17 +52,17 @@ Positive example 1: `get_c_string_length_good` obtains a string length by callin
 ```rust
 use std::ffi::c_char;
 unsafe extern "C" {
-    fn strlen(s: *const c_char) -> usize;  // C标准库函数strlen
+    fn strlen(s: *const c_char) -> usize;  // C standard library strlen
 }
-// 获取字符串 s 的长度 fn get_c_string_length_good(s: &str)-> usize {
+// get the length of s fn get_c_string_length_good(s: &str)-> usize {
 if s.is_empty() {
     return 0;
 }
 let c_str = std::ffi::CString::new(s).unwrap();
 let ptr = c_str.as_ptr();
 // # Safety
-let len = unsafe {  // unsafe 代码块仅包裹 unsafe 操作
-    strlen(ptr)  // 调用C函数strlen，是唯一的unsafe操作
+let len = unsafe {  // unsafe block wraps only the unsafe operation
+    strlen(ptr)  // C strlen call is the only unsafe operation
 };
 len
 }
@@ -75,22 +75,22 @@ fn main() {
 Positive example 2: `init_good` initializes the operating system's memory-, interrupt- and timer-management modules. The three initialization functions are all unsafe and have different safety preconditions, so each is placed in its own `unsafe` block with a Safety comment stating the precondition for that module.
 
 ```rust
-// 操作系统初始化伪代码 unsafe fn init_good() {
+// OS init pseudocode: unsafe fn init_good() {
 // # Safety
-// 内存管理模块初始化需符合的安全条件
+// safety preconditions for memory init
 unsafe {
     memory_init()
-};  //初始化内存管理模块
+};  //initialize memory management
 // # Safety:
-// 中断管理模块初始化需符合的安全条件
+// safety preconditions for IRQ init
 unsafe {
     irq_init()
-};  // 初始化中断管理模块
+};  // initialize interrupt management
 // # Safety
-// 定时器管理模块初始化需符合安全条件
+// safety preconditions for timer init
 unsafe {
     timer_init()
-};  // 初始化定时器管理模块
+};  // initialize timer management
 }
 ```
 
@@ -98,22 +98,22 @@ Negative example 1: The `unsafe` block in `get_c_string_length_bad` contains a l
 
 ```rust
 use std::ffi::c_char; unsafe extern "C" {
-fn strlen(s: *const c_char) -> usize;  // C标准库函数 strlen
+fn strlen(s: *const c_char) -> usize;  // C standard library strlen
 ```
 
 <!-- PDF page 36 -->
 
 ```rust
-}  // 获取字符串 s 的长度
+}  // get the length of s
 fn get_c_string_length_bad(s: &str) -> usize {
-    unsafe {  // unsafe 中包含了安全操作
+    unsafe {  // unsafe block includes safe operations
         if s.is_empty() {
             return 0;
         }
         /// # Safety
         let c_str = std::ffi::CString::new(s).unwrap();
         let ptr = c_str.as_ptr();
-        let len = strlen(ptr);  // 调用 C 函数 strlen 是唯一的 unsafe 操作
+        let len = strlen(ptr);  // C strlen is the only unsafe operation
         len
     }
 }
@@ -128,11 +128,11 @@ Negative example 2: `init_bad` initializes the same three modules. Their initial
 ```rust
 unsafe fn init_bad() {
     // # Safety
-    // 同时列举三个模块初始化需符合的安全条件
+    // list preconditions for all three modules
     unsafe {
-        memory_init();  // 初始化内存管理模块
-        irq_init();  // 初始化中断管理模块
-        timer_init();  // 初始化定时器管理模块 }
+        memory_init();  // initialize memory management
+        irq_init();  // initialize interrupt management
+        timer_init();  // initialize timer management }
     }
 ```
 
@@ -141,10 +141,10 @@ unsafe fn init_bad() {
 Positive example 1: `read_volatile` reads data at a given memory location. It checks alignment but does not check pointer validity, thread safety and other safety conditions, so it shall be marked `unsafe`.
 
 ```rust
-pub unsafe fn read_volatile<T>(src: *const T) -> T {  // 函数执行非安全操作，且未符合安全前置条件，因此标记为unsafe函数
+pub unsafe fn read_volatile<T>(src: *const T) -> T {  // performs unsafe ops without meeting preconditions; marked unsafe
     /// # Safety
     unsafe {
-        // 仅执行了内存对齐检查
+        // only alignment is checked
         ub_checks::assert_unsafe_precondition!(
         check_language_ub,
         "ptr::read_volatile requires that the pointer argument is aligned",
@@ -152,7 +152,7 @@ pub unsafe fn read_volatile<T>(src: *const T) -> T {  // 函数执行非安全�
         addr: *const () = src as *const (), align: usize = align_of::<T>(),
         ) => ub_checks::maybe_is_aligned(addr, align)
         );
-        // 未执行对指针有效性、线程安全性等安全条件的校验
+        // pointer validity and thread safety are not checked
         intrinsics::volatile_load(src)
     }
 }
@@ -167,18 +167,18 @@ has the correct access permissions and has no data races in a multithreaded scen
 ```rust
 /// # Safety
 pub unsafe trait GlobalAlloc {
-    unsafe fn alloc(&self, layout: Layout) -> *mut u8;  // 内存分配
-    unsafe fn dealloc(&self, ptr: *mut u8, layout: Layout);  // 内存释放
+    unsafe fn alloc(&self, layout: Layout) -> *mut u8;  // memory allocation
+    unsafe fn dealloc(&self, ptr: *mut u8, layout: Layout);  // memory deallocation
 }
 /// # Safety
-// Rust标准库对alloc的实现，用unsafe标记了alloc
+// std marks alloc as unsafe
 pub unsafe fn alloc(layout: Layout) -> *mut u8 {
     unsafe {
         __rust_no_alloc_shim_is_unstable_v2();
         __rust_alloc(layout.size(), layout.align())
     }
 }
-/// # Safety // Rust标准库对dealloc的实现，用unsafe标记了dealloc
+/// # Safety // std marks dealloc as unsafe
 pub unsafe fn dealloc(ptr: *mut u8, layout: Layout) {
     unsafe {
         __rust_dealloc(ptr, layout.size(), layout.align())
@@ -201,11 +201,11 @@ Negative example 2: `slice_clone_to_vec` copies the data of slice `s` into vecto
 ```rust
 use std::ptr::copy_nonoverlapping;
 // # Safety
-unsafe fn slice_clone_to_vec<T: Copy>(s: &[T]) -> Vec<T> {  // 已符合内部安全前置条件，不需要再使用unsafe标记
+unsafe fn slice_clone_to_vec<T: Copy>(s: &[T]) -> Vec<T> {  // preconditions are met; no unsafe marker needed
     let mut vec: Vec<T> = Vec::with_capacity(s.len());
     unsafe {
-        copy_nonoverlapping(s.as_ptr(), vec.as_mut_ptr(), s.len());  // 将切片s中的内容复制到vec
-        vec.set_len(s.len());  // 设置vec的长度
+        copy_nonoverlapping(s.as_ptr(), vec.as_mut_ptr(), s.len());  // copy slice s into vec
+        vec.set_len(s.len());  // set vec length
     }
     vec
 }
@@ -232,7 +232,7 @@ fn main() {
 ```rust
 let ptr: *const i32 = &num;
 // # Safety unsafe {
-println!("num is: {}", *ptr);  // 如不使用unsafe则编译报错“dereference of raw pointer”
+println!("num is: {}", *ptr);  // without unsafe: dereference of raw pointer error
 }
 }
 ```
@@ -244,7 +244,7 @@ fn main() {
     let a = vec![1, 2, 3];
     // # Safety
     unsafe {
-        println!("{}", a.get_unchecked(1));  // 如不使用unsafe则编译报错“call to unsafe function”
+        println!("{}", a.get_unchecked(1));  // without unsafe: call to unsafe function error
     }
 }
 ```
@@ -252,7 +252,7 @@ fn main() {
 Positive example 3 (item c): Modify the mutable static variable `global`. The compiler cannot guarantee thread safety when reading or writing a mutable static, so such access shall be inside an `unsafe` block.
 
 ```rust
-static mut global: i32 = 100;  // 可变静态变量
+static mut global: i32 = 100;  // mutable static
 fn main() {
     // # Safety
     unsafe {
@@ -276,7 +276,7 @@ union Test {
 fn main() {
     let mut a: Test = Test {
         num: 100
-    };  // 此时联合体a的活跃字段为num
+    };  // active union field is num
 ```
 
 a.flag = true; // 此时活跃字段变为flag
@@ -284,7 +284,7 @@ a.flag = true; // 此时活跃字段变为flag
 ```rust
 // # Safety
 unsafe {
-    println!("{}", a.flag);  // 如不使用unsafe则编译报错“access to union field”
+    println!("{}", a.flag);  // without unsafe: access to union field error
 }
 }
 ```
@@ -297,7 +297,7 @@ fn main() {
     let num2: u64 = 250;
     let result: u64;
     // # Safety
-    unsafe {  // 如不使用unsafe则编译报错
+    unsafe {  // without unsafe: compile error
         core::arch::asm!(
         "add rax, rsi",
         lateout("rax") result,
@@ -323,7 +323,7 @@ Positive example: `MyCell` wraps `UnsafeCell` to provide interior mutability. `g
 
 ```rust
 use std::cell::UnsafeCell;
-// 封装UnsafeCell
+// wrap UnsafeCell
 struct MyCell<T> {
     value: UnsafeCell<T>,
 }
@@ -334,13 +334,13 @@ impl<T: Copy> MyCell<T> {
         }
     }
     fn get(&self) -> T {
-        // 只进行裸指针的读取，不产生别名引用
+        // read through raw pointer; no aliasing reference
         unsafe {
             *self.value.get()
         }
     }
     fn set(&self, new_value: T) {
-        // 由于没有任何引用指向内部数据，直接覆盖写入是安全的
+        // no references exist, so direct overwrite is safe
         unsafe {
             *self.value.get() = new_value;
         }
@@ -348,8 +348,8 @@ impl<T: Copy> MyCell<T> {
 }
 fn main() {
     let my_cell = MyCell::new(10);
-    my_cell.set(20);  // 内部通过 unsafe 修改了值
-    println!("Value: {}", my_cell.get());  // 输出 20
+    my_cell.set(20);  // value changed internally via unsafe
+    println!("Value: {}", my_cell.get());  // prints 20
 }
 ```
 
@@ -370,9 +370,9 @@ macro_rules! ptr_to_val_good {
 fn main() {
     let null_ptr: *const i32 = std::ptr::null();
     // # Safety
-    unsafe {  // 调用者需在unsafe块内调用ptr_to_val_good，从而明确此处需进行安全检查
+    unsafe {  // caller must use unsafe, making the check explicit
         if !null_ptr.is_null() {
-            let _ = ptr_to_val_good!(null_ptr);  // 已验证null_ptr不为空
+            let _ = ptr_to_val_good!(null_ptr);  // null_ptr verified non-null
         }
     }
 }
@@ -386,7 +386,7 @@ Negative example: The macro `ptr_to_val_bad` wraps the raw-pointer dereference i
 macro_rules! ptr_to_val_bad {
     ($ptr:expr) => {
         // # Safety
-        // 内部包含unsafe操作，但外部调用ptr_to_val_bad时没有使用unsafe标记
+        // internal unsafe but caller sees a safe macro
         unsafe {
             *$ptr
         }
@@ -394,7 +394,7 @@ macro_rules! ptr_to_val_bad {
 }
 fn main() {
     let null_ptr: *const i32 = std::ptr::null();
-    // 调用者误以为宏可以被安全调用，但参数为空指针将触发panic
+    // caller assumes it is safe; a null argument panics
     let _ = ptr_to_val_bad!(null_ptr);
 }
 ```

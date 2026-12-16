@@ -20,7 +20,7 @@ Negative example: Use `if opt.is_some() { let value = opt.unwrap(); ... }` — c
 fn main() {
     let opt: Option<i32> = Some(42);
     if opt.is_some() {
-        let value = opt.unwrap();  // 如果opt的值在判断后又被更改，可能会发生panic
+        let value = opt.unwrap();  // if opt is changed after the check, may panic
         println!("Option value: {}", value);
     }
 }
@@ -35,7 +35,7 @@ fn find_index(nums: &[i32], target: i32) -> Option<usize> {
     let mut index = 0;
     while index < nums.len() {
         if nums[index] == target {
-            return Some(index);  // 路径1：找到目标立即返回
+            return Some(index);  // path 1: return immediately when found
         }
 ```
 
@@ -58,7 +58,7 @@ Positive example 2: Recursion defines an exit condition covering the boundary an
 ```rust
 fn sum_to(n: u32) -> u32 {
     if n == 0 {
-        return 0;  // 安全退出条件
+        return 0;  // safe exit condition
     }
 ```
 
@@ -92,9 +92,9 @@ Positive example: Parentheses clarify the order of subexpressions, avoid ambigui
 
 ```rust
 fn main() {
-    let a= (1 << 2) + 3;  // 1左移两位后加3
+    let a= (1 << 2) + 3;  // 1 shifted left by two, then plus 3
     println!("{}", a);
-    let a= (-1i32).abs();  // 先计算-1，然后调用 abs() println!("{}", a);
+    let a= (-1i32).abs();  // compute -1 first, then call abs() println!("{}", a);
 }
 ```
 
@@ -102,8 +102,8 @@ Negative example: Parentheses are not used to make the order of subexpressions e
 
 ```rust
 fn main() {
-    let a = 1 << 2 + 3;  // 可能会被误解为先移位后加法，实际是先加法后移位
+    let a = 1 << 2 + 3;  // may be misread as shift-then-add; actually add-then-shift
     println!("{}",a);
-    let b = -1i32.abs();  // 计算顺序是1先取绝对值再取反，而不是1先取反再取绝对值 println!("{}", b);
+    let b = -1i32.abs();  // order is absolute value then negation, not negation then absolute value println!("{}", b);
 }
 ```

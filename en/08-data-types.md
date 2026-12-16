@@ -104,20 +104,20 @@ Positive example 2: Use `try_from` for conversions that may fail, such as conver
 ```rust
 fn main() {
     let b: isize = 512;
-    let y: Result<i8, _> = i8::try_from(b);  // b=512超出了i8类型的范围，转换出错
-    println!("{:?}", y);  // 输出：Err(TryFromIntError(()))
+    let y: Result<i8, _> = i8::try_from(b);  // b=512out of range for i8, conversion error
+    println!("{:?}", y);  // prints: Err(TryFromIntError(()))
 }
 ```
 
 Positive example 3: Use `char::from` to convert a number to a character, and `char::from_u32` to convert a Unicode code point to a character.
 
 ```rust
-// Rust中的字符类型占4个字节，表示单个统一码（unicode）字符
-// 整数到字符的类型转换须保证整数值在字符类型的有效范围内，即[0,0xD7FF]和[0xE000,0x10FFFF]
+// Rust char occupies 4 bytes, represents a single Unicode character
+// integer-to-char conversion must keep the value in [0,0xD7FF] or [0xE000,0x10FFFF]
 fn main() {
-    let c = char::from(97u8);  // 将u8类型数据转换为字符类型
+    let c = char::from(97u8);  // convert u8 data to char
     assert_eq!(c, 'a');
-    let c = char::from_u32(0xDE01);  // 将u32类型的统一码（unicode）转换为字符类型
+    let c = char::from_u32(0xDE01);  // convert a u32 Unicode code point to char
     assert_eq!(c, None);
 }
 ```
@@ -128,8 +128,8 @@ Positive example 4: When using the `as` keyword for type conversion, fully consi
 fn main() {
     let a: f64 = 64.0;
     let b: i64 = 10000;
-    let _: f32 = a as f32;  // 无精度损失
-    let _: i16 = b as i16;  // 无溢出风险
+    let _: f32 = a as f32;  // no precision loss
+    let _: i16 = b as i16;  // no overflow risk
 }
 ```
 
@@ -150,8 +150,8 @@ Negative example: Integers default to `i32` and floating-point values default to
 
 ```rust
 fn main() {
-    let x = 2147483647;  // 默认推导x为i32类型，2147483647是i32类型最大值
-    let y = x + 1;  // 发生溢出错误 println!("y: {}", y);
+    let x = 2147483647;  // x is inferred as i32 by default, 2147483647is the i32 maximum
+    let y = x + 1;  // overflow error occurs println!("y: {}", y);
 }
 ```
 
@@ -170,20 +170,20 @@ Positive example: Use library functions prefixed with `checked_`, `saturating_`,
 
 ```rust
 fn test_integer_overflow() {
-    // checked_abs: 非负数返回Some(原值)，负数返回Some(绝对值)；当值为i32::MIN 时返回 None（溢出）
+    // checked_abs: non-negative returns Some(original), negative returns Some(absolute value); returns None at i32::MIN (overflow)
     assert_eq!((-5i32).checked_abs(), Some(5));
-    // saturating_add: 如果加法溢出则返回最大值，否则返回正确的结果
+    // saturating_add: returns max on overflow, otherwise the correct result
     assert_eq!(100i32.saturating_add(1), 101);
     let x: u8 = 255;
-    // wrapping_add: 如果加法溢出，结果会“绕回”到 0，从而避免溢出错误
+    // wrapping_add: wraps around to 0 on overflow, avoiding an overflow error
     let y = x.wrapping_add(1);
-    println!("{:?}", y);  // 输出0
-    // saturating_add: 如果加法溢出则返回最大值，否则返回正确的结果
+    println!("{:?}", y);  // prints0
+    // saturating_add: returns max on overflow, otherwise the correct result
     let z = x.saturating_add(1);
-    println!("{:?}", z);  // 输出255
-    // overflowing_add：返回一个元组，第一个值是计算结果，第二个值表示是否发生溢出
+    println!("{:?}", z);  // prints255
+    // overflowing_add: returns a tuple: result and overflow flag
     let (result, did_overflow) = x.overflowing_add(1);
-    println!("{:?}, {:?}", result, did_overflow);  // 输出0, true
+    println!("{:?}, {:?}", result, did_overflow);  // prints0, true
 }
 ```
 
@@ -207,7 +207,7 @@ Negative example: Traverse the array `list` using indexing, which may cause an o
 ```rust
 fn main() {
     let list: &[&str] = &["aa", "bb", "cc"];
-    for i in 0..list.len()+1{  // 发生panic，下标超过了数组最大长度
+    for i in 0..list.len()+1{  // panics: index exceeds array length
         println!("{}", list[i]);
     }
 }
@@ -226,18 +226,18 @@ let data = [100, 200, 300, 400];
 <!-- PDF page 18 -->
 
 ```rust
-let index = 5;  // 可能越界的索引 // get()配合默认值访问
+let index = 5;  // possibly out-of-bounds index // get()access with a default value
 let value = data.get(index).copied().unwrap_or(-1);
-println!("安全访问[{}] = {}", index, value);  // 输出: 安全访问[5] = -1
-// 使用get( ) 配合条件判断
+println!("safe access [{}] = {}", index, value);  // prints: safe access [5] = -1
+// use get() with a conditional check
 if let Some(&num) = data.get(2) {
-    println!("有效访问 {}", num);  // 输出: 有效访问300
+    println!("valid access {}", num);  // prints: valid access 300
 }
 else{
     println!("访问越界，不会导致panic");
 }
-// 批量处理跳过无效索引
-let indices = [0, 3, 99];  // 包含无效索引
+// batch processing skips invalid indices
+let indices = [0, 3, 99];  // includes an invalid index
 for &idx in &indices {
     if let Some(&val) = data.get(idx) {
 ```
@@ -257,7 +257,7 @@ fn main() {
     let data = [100, 200, 300, 400];
     let idx =rand::rng().random_range(0..data.len());
     ;
-    let value = data[idx];  // 不会越界
+    let value = data[idx];  // will not go out of bounds
     println!(" [{}]: {}",idx, value);
 }
 ```
@@ -271,7 +271,7 @@ fn main() {
     }
     let arr = [1, 2, 3, 4, 5];
     let index = get_index();
-    println!("{}", arr[index]);  // 发生panic，下标越界
+    println!("{}", arr[index]);  // panics: index out of bounds
 }
 ```
 
@@ -291,7 +291,7 @@ impl fmt::Display for Structure {
 }
 fn main() {
     let s = Structure(10);
-    println!("{}", s);  // 输出：10
+    println!("{}", s);  // prints: 10
 }
 ```
 

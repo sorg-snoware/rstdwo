@@ -10,21 +10,21 @@ Positive example 1: Use a `match` statement to pattern-match the `Result` return
 
 ```rust
 pub fn main() {
-    // 使用match对不同情况做出针对性处理，有利于定位问题
-    // CONFIG_PATH为本地用于输入的配置文件路径
+    // use match for targeted handling; easier to locate issues
+    // CONFIG_PATH is the local input config path
     let config_content = match std::fs::read_to_string(CONFIG_PATH) {
         Ok(content) => content,
         Err(e) => {
             use std::io::ErrorKind;
             match e.kind() {
                 ErrorKind::NotFound => {
-                    // 处理文件未找到的情况
+                    // handle file not found
                 }
                 ErrorKind::PermissionDenied => {
-                    // 处理文件权限不足的情况
+                    // handle permission denied
                 }
                 _ => {
-                    // 处理其他错误
+                    // handle other errors
                 }
             }
             return;
@@ -37,7 +37,7 @@ Positive example 2: When the operation is known not to fail (for example, the st
 
 ```rust
 fn main() {
-    // 在确认解析成功的情况下，可以使用unwrap()
+    // unwrap is fine when parsing is known to succeed
     let number_str = "42";
     let number = number_str.parse::<i32>().unwrap();
     println!("Parsed number is: {}",number);
@@ -49,7 +49,7 @@ Negative example: Using `unwrap()` for operations such as file creation and writ
 ```rust
 use std::fs::File;
 use std::io::Write; fn write_config() {
-let mut file = File::create("config.txt").unwrap();  // 若无写权限将 panic
-file.write_all(b"mode=release").unwrap();  // 若磁盘已满将 panic
+let mut file = File::create("config.txt").unwrap();  // panics without write permission
+file.write_all(b"mode=release").unwrap();  // panics when disk is full
 }
 ```

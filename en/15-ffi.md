@@ -17,7 +17,7 @@ pub extern "C" fn get_message() -> *mut c_char {
     let msg = CString::new("Hello from Rust!").expect("CString::new failed");
     msg.into_raw()
 }
-/// # Safety// 在调用方不再需要内存时，调用Rust提供的释放函数，将其释放
+/// # Safety// when the caller no longer needs the memory, call Rust's free function
 #[ unsafe (no_mangle)]
 pub extern "C" fn free_message(ptr: *mut c_char) {
     if ptr.is_null() {
@@ -25,12 +25,12 @@ pub extern "C" fn free_message(ptr: *mut c_char) {
     }
     // # Safety
     unsafe {
-        // 将裸指针重新转换为 CString，触发 Drop 以释放内存
+        // convert the raw pointer back to CString to trigger Drop
         let _ = CString::from_raw(ptr);
     }
 }
 fn main() {
-    let msg_ptr = get_message();  // 使用 Rust 提供的释放函数释放内存，符合"谁创建谁释放"原则
+    let msg_ptr = get_message();  // use Rust's free function: creator frees
     free_message(msg_ptr);
 }
 ```
@@ -47,17 +47,17 @@ use std::ffi::CString; use std::os::raw::c_char;
 <!-- PDF page 41 -->
 
 ```rust
-/// # Safety// Rust 创建字符串并返回指针
+/// # Safety// Rust creates the string and returns a pointer
 #[ unsafe (no_mangle)] pub extern "C" fn get_message() -> *mut c_char {
     let msg = CString::new("Hello from Rust!").expect("CString::new failed");
-    msg.into_raw()  // 转换为裸指针
+    msg.into_raw()  // convert to raw pointer
 }
 fn main() {
     // # Safety
     unsafe {
-        // 调用Rust 函数获取字符串指针
+        // call the Rust function to get the string pointer
         let msg_ptr = get_message();
-        // 错误，将Rust分配的内存交由 C 函数释放，违反了"谁创建谁释放"原则
+        // wrong: C frees Rust-allocated memory, breaking creator-frees
         free_message(msg_ptr);
     }
 }
@@ -88,7 +88,7 @@ fn use_allocated_space() -> Option<()> {
     let ptr = safe_alloc()?;
     // # Safety
     unsafe {
-        // 假设分配了100 个元素
+        // assume 100 elements are allocated
         let slice = std::slice::from_raw_parts_mut(ptr, 100);
         slice[0] = 100;
     }
@@ -121,7 +121,7 @@ fn dangerous_use() -> *mut c_int {
 // # Safety
 let ptr = unsafe {
     alloc_huge_space()
-};  // 未验证 ptr 是否为空指针，直接用于构造slice
+};  // ptr is not checked for null before building a slice
 // # Safety
 let slice = unsafe {
     std::slice::from_raw_parts_mut(ptr, 100)
@@ -153,7 +153,7 @@ impl CResource {
         // # Safety
         unsafe {
             Self(new_resource())
-        }  // 获取资源
+        }  // acquire resource
     }
     fn process(&self) {  // # Safety
         unsafe {
@@ -166,7 +166,7 @@ impl Drop for CResource {
         // # Safety
         unsafe {
             free_resource(self.0)
-        }  // 自动调用析构函数释放资源 }
+        }  // destructor releases resource automatically }
     }
     fn main() {
         let res = CResource::new();
@@ -196,7 +196,7 @@ impl CResource {
         // # Safety
         unsafe {
             Self(new_resource())
-        }  // 获取资源
+        }  // acquire resource
     }
     fn process(&self) {
         // # Safety
@@ -208,7 +208,7 @@ impl CResource {
         // # Safety
         unsafe {
             free_resource(self.0)
-        }  // 需手动调用析构函数释放资源 }
+        }  // must manually call the destructor to release }
     }
     fn main() {
         let mut res = CResource::new();
@@ -229,7 +229,7 @@ unsafe extern "C" {
 }
 fn main() {
     let name = "Rust";
-    let name = CString::new(name).unwrap();  // 利用CString传递参数
+    let name = CString::new(name).unwrap();  // pass arguments via CString
     // # Safety
     unsafe {
         greet(name.as_ptr())
@@ -250,8 +250,8 @@ fn main() {
     unsafe {
         greet(name.as_ptr() as _)
     };
-    // 强行将&str转为*const c_char传递给 C 函数
-    // 可能会导致 C 函数读取内存越界（因为找不到\0结束符），触发未定义行为
+    // force &str to *const c_char for C
+    // C may read out of bounds (no NUL terminator): undefined behaviour
 }
 ```
 
@@ -263,17 +263,17 @@ Positive example 1: Use `#[repr(C)]` so that a struct has the same memory layout
 
 ```rust
 use std::os::raw::{c_int, c_double};
-// 假设 C 语言头文件中定义如下结构体：
+// assume the C header defines:
 // typedef struct {
-// double x; // 偏移 0，大小 8
-// double y; // 偏移 8，大小 8
+// double x; // offset 0, size 8
+// double y; // offset 8, size 8
 // } Transform; // typedef struct {
-// double x; // 偏移 0，大小 8
-// double y; // 偏移 8，大小 8
-// int z; // 偏移 16，大小 4，尾部填充 4 字节（对齐至 8）
-// Transform transform; // 偏移 24，大小 16
+// double x; // offset 0, size 8
+// double y; // offset 8, size 8
+// int z; // offset 16, size 4, tail padding 4 bytes (align 8)
+// Transform transform; // offset 24, size 16
 // } Point;
-// Rust 端通过 #[repr(C)] 采用与 C 相同的内存布局 #[repr(C)] // 嵌套结构体也需要添加 #[repr(C)]
+// Rust uses #[repr(C)] for C layout; nested structs need it too
 pub struct Transform {
     x: c_double,
     y: c_double,
@@ -283,16 +283,16 @@ pub struct Point {
     x: c_double,
     y: c_double,
     z: c_int,
-    // 编译器根据平台自动插入与 C 一致的尾部填充
+    // compiler inserts C-compatible tail padding
     transform: Transform,
 }
 extern "C" {
-    fn process_point(p: *const Point);  // C 函数按 Point* 访问字段 }
+    fn process_point(p: *const Point);  // C function accesses fields via Point* }
     /// # Safety
     pub fn call_c(point: &Point) {
         // # Safety
         unsafe {
-            // 传递的指针指向的内存布局与 C 函数期待的完全一致
+            // pointer layout exactly matches C's expectation
             process_point(point);
         }
     }
@@ -302,13 +302,13 @@ Positive example 2: Use `#[repr(C, packed)]` for C's packed one-byte-aligned lay
 
 ```rust
 use std::os::raw::{c_uint, c_ushort};
-// C 语言中对应的 packed 结构体（用于网络协议头部，无填充）// #pragma pack(1) // 强制 1 字节对齐
+// C packed struct for protocol headers, no padding; #pragma pack(1)
 // typedef struct {
-// uint32_t version; // 偏移 0，大小 4
-// uint16_t type; // 偏移 4，大小 2
-// uint16_t length; // 偏移 6，大小 2
-// } PacketHeader; // 总大小 = 4 + 2 + 2 = 8 字节
-// Rust 端通过 #[repr(C, packed)] 实现相同布局：1 字节对齐，无填充#[repr(C, packed)]
+// uint32_t version; // offset 0, size 4
+// uint16_t type; // offset 4, size 2
+// uint16_t length; // offset 6, size 2
+// } PacketHeader; // total size = 4 + 2 + 2 = 8 bytes
+// Rust uses #[repr(C, packed)] for the same 1-byte-aligned layout
 pub struct PacketHeader {
 ```
 
@@ -318,7 +318,7 @@ version: c_uint, // 4 字节
 type_: c_ushort, // 2 字节 length: c_ushort, // 2 字节
 
 ```rust
-// 由于 packed，字段间无填充，总大小严格为 8 字节
+// packed: no padding; exactly 8 bytes
 }
 extern "C" {
     fn process_packet(header: *const PacketHeader);
@@ -326,7 +326,7 @@ extern "C" {
 pub fn send_packet(header: &PacketHeader) {
     // # Safety
     unsafe {
-        // 传递的指针指向的内存布局与 C 中 packed 结构体完全一致
+        // pointer layout matches C's packed struct
         process_packet(header);
     }
 }
@@ -348,7 +348,7 @@ fn main() {
     let t1 = thread::spawn(move || unsafe {
         let t: libc::time_t = 1_704_000_000;
         let mut tm_buf = std::mem::zeroed::<libc::tm>();
-        let p = libc::localtime_r(&t, &mut tm_buf);  // 使用可重入函数 localtime_r
+        let p = libc::localtime_r(&t, &mut tm_buf);  // use reentrant localtime_r
         b1.wait();
         if !p.is_null() {
             println!("thread A: tm_year={}", (*p).tm_year);
@@ -359,7 +359,7 @@ fn main() {
         b2.wait();
         let t: libc::time_t = 1_704_000_001;
         let mut tm_buf = std::mem::zeroed::<libc::tm>();
-        let _ = libc::localtime_r(&t, &mut tm_buf);  // 在另一个线程中再次使用localtime_r，无线程安全风险
+        let _ = libc::localtime_r(&t, &mut tm_buf);  // localtime_r again in another thread; thread-safe
     });
     t1.join().unwrap();
     t2.join().unwrap();
@@ -380,7 +380,7 @@ fn main() {
 ```rust
 // # Safety
 unsafe {
-    if !libc::localtime_r(&t, out.as_mut_ptr()).is_null() {  // 使用可重入函数
+    if !libc::localtime_r(&t, out.as_mut_ptr()).is_null() {  // use a reentrant function
         let tm = out.assume_init();
         println!("tm_year={}", tm.tm_year);
     }
@@ -398,7 +398,7 @@ fn main() {
     let b1 = barrier.clone();
     let t1 = thread::spawn(move || unsafe{
         let t: libc::time_t = 1_704_000_000;
-        let p = libc::localtime(&t);  // 在一个线程中使用localtime函数
+        let p = libc::localtime(&t);  // localtime in one thread
         b1.wait();
         if !p.is_null() {
             println!("thread A: tm_year={}", (*p).tm_year);
@@ -408,7 +408,7 @@ fn main() {
     let t2 = thread::spawn(move || unsafe {
         b2.wait();
         let t: libc::time_t = 1_704_000_001;
-        let _ = libc::localtime(&t);  // 在另外一个线程中再次使用不可重入函数可能引发错误
+        let _ = libc::localtime(&t);  // non-reentrant function in another thread may fail
     });
     t1.join().unwrap();
     t2.join().unwrap();
@@ -458,24 +458,24 @@ unsafe extern "C" {
     fn memcpy(dest: *mut c_void, src: *const c_void, n: usize);
     fn strlen(s: *const c_char) -> usize;
 }
-pub fn ffi_memcpy_with_check(  // 将C风格字符串src_str复制至缓冲区dest_buf
+pub fn ffi_memcpy_with_check(  // copy C string src_str into dest_buf
 dest_buf: *mut u8,
 dest_buf_len: usize,
 src_str: *const c_char,
 ) -> Result<(), &'static str> {
-    if dest_buf.is_null() {  // 检查目标缓冲区是否非空 return Err("目标缓冲区指针为空");
+    if dest_buf.is_null() {  // check dest buffer is non-null; return Err("destination pointer is null");
     }
-    if src_str.is_null() {  // 检查源字符串是否非空
+    if src_str.is_null() {  // check source string is non-null
         return Err("源字符串指针为空");
     }
     let src_len = unsafe {
-        strlen(src_str)  // 补充防御性说明：若src_str无’\0’，strlen会内存越界（属于调用方错误）
+        strlen(src_str)  // if src_str lacks NUL, strlen reads out of bounds (caller error)
     };
-    let total_needed = src_len + 1;  // 计算总需要的空间（有效字符 + ‘\0’终止符）
-    if total_needed > dest_buf_len {  // 检查数据源的长度是否超过缓冲区的容量
+    let total_needed = src_len + 1;  // compute total space (characters + NUL)
+    if total_needed > dest_buf_len {  // check source length against buffer capacity
         return Err("源数据长度（含终止符\\0）超出目标缓冲区容量，可能导致溢出");
     }
-    // # Safety // 已保障数据源和目标缓冲区的地址非空，且数据源长度不超过缓冲区容量
+    // # Safety // source and destination are non-null and length fits
     unsafe {
         memcpy(
         dest_buf as *mut c_void,
@@ -499,7 +499,7 @@ fn copy_user_data(user_input: &[u8]) {
 
 ```rust
 // # Safety
-unsafe {  // 未检查 user_input 长度，可能导致越界写（UB）
+unsafe {  // user_input length unchecked; out-of-bounds write (UB)
     ptr::copy_nonoverlapping(user_input.as_ptr(),buffer.as_mut_ptr(),user_input.len());
 }
 println!("copied data: {:?}", buffer);
@@ -514,19 +514,19 @@ Negative example 2: `unsafe_strcat_no_check` directly calls C's `strcat` for str
 
 ```rust
 use std::os::raw::c_char;
-use std::ptr;// 绑定C标准库strcat函数（注意：strcat本身是不安全的，无任何边界检查）
+use std::ptr;// bind C strcat (unsafe, no bounds checks)
 unsafe extern "C" {
     fn strcat(dest: *mut c_char, src: *const c_char) -> *mut c_char;
 }
-// 不安全的strcat封装，无任何安全检查
-// 未校验空指针、未校验缓冲区容量、未校验目标缓冲区的’\0’终止符
+// unsafe strcat wrapper with no checks
+// no null, capacity or NUL-terminator checks
 /// # Safety
 pub unsafe fn unsafe_strcat_no_check( dest_buf: *mut c_char,
 src_str: *const c_char
 ) {
-    // 1.未校验 dest_buf/ src_str 是否为空指针
-    // 2.未校验拼接后的字符串长度是否超出缓冲区总容量
-    // 3.未校验目标缓冲区是否以 '\0' 结尾
+    // 1. dest_buf/src_str null not checked
+    // 2. resulting length vs capacity not checked
+    // 3. destination NUL terminator not checked
     unsafe {
         strcat(dest_buf, src_str)
     };
@@ -534,20 +534,20 @@ src_str: *const c_char
 fn main() {
     // # Safety
     unsafe {
-        // 场景1：目标缓冲区剩余容量不足，拼接后溢出
-        let mut small_buf = b"initial:\0\0\0\0\0\0\0".to_vec();  // 目标缓冲区总容量15字节，初始字符串已占8字节
-        let long_src = b"this is a long string\0";  // 源字符串长度22字节
+        // scenario 1: insufficient capacity, overflow
+        let mut small_buf = b"initial:\0\0\0\0\0\0\0".to_vec();  // 15-byte buffer, 8 bytes used
+        let long_src = b"this is a long string\0";  // 22-byte source string
         // # Safety
         unsafe_strcat_no_check( small_buf.as_mut_ptr()as *mut c_char,
         long_src.as_ptr() as *const c_char
         );
-        // 场景2：传入空指针，触发段错误
+        // scenario 2: null pointer, segfault
         // # Safety
         unsafe_strcat_no_check(
-        ptr::null_mut(),  // 空的目标缓冲区指针 b"test\0".as_ptr() as *constc_char
+        ptr::null_mut(),  // null destination pointer b"test\0".as_ptr() as *const c_char
         );
-        // 场景3：目标缓冲区无 '\0' 终止符，strcat 会越界查找（未定义行为）
-        let mut no_terminator_buf = b"no null terminator".to_vec();  // 无 '\0'
+        // scenario 3: no NUL terminator; strcat reads out of bounds (UB)
+        let mut no_terminator_buf = b"no null terminator".to_vec();  // no NUL
         // # Safety
         unsafe_strcat_no_check(
         no_terminator_buf.as_mut_ptr() as *mut c_char,

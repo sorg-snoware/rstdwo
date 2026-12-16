@@ -53,7 +53,7 @@ fn main() {
     }
     let counter = Arc::new(Counter::new());
     let mut handles = vec![];
-    // Counter为线程安全类型，编译器会自动为其实现Send及Sync特型，因此counter可跨线程安全访问与修改
+    // Counter is thread-safe; Send and Sync are derived automatically, so it is safe to share
     for _ in 0..10 {
         let counter = Arc::clone(&counter);
         let handle = std::thread::spawn(move || {
@@ -89,7 +89,7 @@ val: Cell<usize>, // Cell<T>为非线程安全数据类型 }
 
 ```rust
 // # Safety
-// 为Counter实现特型Sync将导致数据竞争风险
+// implementing Sync for Counter risks data races
 unsafe impl Sync for Counter {
 }
 impl Counter {
@@ -128,7 +128,7 @@ println!("Counter value: {}", counter.get_count());
 Positive example: Use the non-blocking `tokio::time::sleep` provided by the `tokio` async runtime; other tasks can still be scheduled on the thread, preserving performance. `async fn read_file() {`
 
 ```rust
-tokio::time::sleep(std::time::Duration::from_secs(5)).await;  // 使用await异步元语，避免线程堵塞
+tokio::time::sleep(std::time::Duration::from_secs(5)).await;  // await avoids blocking the thread
 ```
 
 <!-- PDF page 51 -->
@@ -154,14 +154,14 @@ use std::sync::Arc;
 use std::sync::atomic::{AtomicUsize, Ordering};
 use std::thread;
 fn main() {
-    // counter 是一个“共享标量”，标量指单个数值类型usize，共享指会被多个线程共同访问
+    // counter is a shared scalar: a single usize value accessed by multiple threads
     let counter = Arc::new(AtomicUsize::new(0));
     let mut handles = Vec::new();
     for _ in 0..4 {
         let counter = Arc::clone(&counter);
         handles.push(thread::spawn(move || {
             for _ in 0..1000 {
-                // AtomicUsize是usize对应的“原子类型”，保证并发读写该数值时不会发生数据竞争
+                // AtomicUsize is the atomic counterpart of usize and prevents data races
                 counter.fetch_add(1, Ordering::Relaxed);
             }
         }));
@@ -169,7 +169,7 @@ fn main() {
     for handle in handles {
         handle.join().unwrap();
     }
-    // 原子类型通过原子加载操作读取其值 println!("counter = {}", counter.load(Ordering::Relaxed));
+    // atomic type reads its value with an atomic load println!("counter = {}", counter.load(Ordering::Relaxed));
 }
 ```
 
@@ -178,15 +178,15 @@ Negative example: The shared data is only a simple `usize` scalar, but a `Mutex<
 ```rust
 use std::sync::{Arc, Mutex};
 use std::thread; fn main() {
-// counter 是“共享标量”，本质上仍是一个单个usize数值，并会被多个线程访问
+// counter is a shared scalar: one usize value accessed by multiple threads
 let counter = Arc::new(Mutex::new(0usize));
 let mut handles = Vec::new();
 for _ in 0..4 {
     let counter = Arc::clone(&counter);
     handles.push(thread::spawn(move || {
         for _ in 0..1000 {
-            // 对共享标量的更新依赖互斥锁保护，虽保证正确性，但没有使用对应的原子类型
-            // 不够直接，也增加了额外开销
+            // a mutex protects the shared scalar but the matching atomic type is not used
+            // less direct and adds overhead
             let mut value = counter.lock().unwrap();
             *value += 1;
         }

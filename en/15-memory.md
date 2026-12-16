@@ -10,20 +10,20 @@ Positive example 1: `allocate_buffer` first validates the externally supplied si
 
 ```rust
 use std::cmp::min;
-const MAX_BUF_SIZE: usize = 1024 * 1024;  // 1 MiB，此处模拟单次申请的内存大小上限// 根据外部传入的大小安全分配缓冲区
+const MAX_BUF_SIZE: usize = 1024 * 1024;  // 1 MiB upper bound; allocate safely from external size
 fn allocate_buffer(requested_size: usize) -> Result<Vec<u8>, &'static str> {
-    // 校验1：申请大小不能为零（防止零长度内存申请）
+    // check 1: size must be nonzero
     if requested_size == 0 {
         return Err("requested size cannot be zero");
     }
-    // 校验2：通过 min 限制实际分配大小不超过上限，防止申请过量内存
+    // check 2: use min to cap allocation
     let actual_size = min(requested_size, MAX_BUF_SIZE);
-    // 校验返回值：使用 try_reserve 检查内存分配是否成功
+    // check result with try_reserve
     let mut buffer = Vec::new();
     buffer
     .try_reserve(actual_size)
     .map_err(|_| "memory allocation failed")?;
-    // 安全地设置长度 buffer.resize(actual_size, 0);
+    // safely set length: buffer.resize(actual_size, 0);
     Ok(buffer)
 }
 ```
@@ -34,9 +34,9 @@ Positive example 2: After allocating memory with an unsafe function such as `mal
 fn func() {
     let size: usize = 1024;
     // # Safety let ptr = unsafe { libc::malloc(size)};
-    // 校验指针是否非空
+    // check pointer is non-null
     if !ptr.is_null() {
-        // 使用 ptr 进行内存操作
+        // use ptr for memory operations
         // # Safety
         unsafe {
             libc::free(ptr)
@@ -50,7 +50,7 @@ Positive example 3: `allocate_buffer` validates both the input range and the all
 ```rust
 use libc::{malloc, free};
 fn allocate_buffer(size: usize) -> Result< NonNull<u8>, &'static str> {
-    // 校验输入参数，防止申请过大内存或零长度
+    // validate input to prevent oversized or zero allocation
     if size == 0 || size > 1024 * 1024 {
         return Err("invalid allocation size");
     }
@@ -61,8 +61,8 @@ fn allocate_buffer(size: usize) -> Result< NonNull<u8>, &'static str> {
 ```rust
 // # Safety unsafe {
 let ptr = malloc(size) as *mut u8;
-// 校验返回的指针是否为null
-// NonNull::new接收*mut T，如为null返回None，如果不为null返回Some(NonNull<T>)
+// check returned pointer for null
+// NonNull::new returns None for null, Some otherwise
 match NonNull::new(ptr) {
     Some(valid_ptr) => Ok(valid_ptr),
     None => Err("memory allocation failed"),
@@ -73,7 +73,7 @@ fn main() {
     if let Ok(ptr) = allocate_buffer(1024) {
         // # Safety
         unsafe {
-            // 使用完成后释放内存 free(ptr.as_ptr() as*mut _);
+            // free after use: free(ptr.as_ptr() as *mut _);
         }
     }
 }
@@ -90,7 +90,7 @@ fn get_untrusted_size() -> usize {
 }
 fn main() {
     let size = get_untrusted_size();
-    // 未校验size，存在程序崩溃或资源耗尽风险
+    // size is unchecked; crash or resource exhaustion risk
     let buffer: Vec<u8> = Vec::with_capacity(size);
 }
 ```
@@ -100,11 +100,11 @@ Negative example 2: The return value is not checked after allocation. If allocat
 ```rust
 fn func() {
     let size = usize::MAX;
-    // 极大概率分配失败返回null
+    // allocation likely fails and returns null
     let ptr = unsafe {
         libc::malloc(size) as *mut u8
     };
-    // 未检查ptr是否为null直接写入，导致崩溃
+    // write without null check causes a crash
     // # Safety unsafe {
     *ptr = 42;
     libc::free(ptr as *mut _);
@@ -117,7 +117,7 @@ Negative example 3: No overflow check is performed when computing the allocation
 ```rust
 use libc::malloc;
 fn allocate(len: usize) -> *mut i32 {
-    // 未检查乘法溢出，若len * size_of溢出回绕，malloc可能成功申请到一个很小的空间
+    // no overflow check; wraparound may allocate too little
     // # Safety
     unsafe {
         malloc(len * std::mem::size_of::<i32>()) as *mut i32
@@ -129,10 +129,10 @@ fn main() {
 <!-- PDF page 54 -->
 
 ```rust
-let ptr = allocate(usize::MAX / 2);  // 构造特定值触发溢出
+let ptr = allocate(usize::MAX / 2);  // construct a value that triggers overflow
 if !ptr.is_null() {  // # Safety
     unsafe {
-        // 写入操作超出了实际分配的内存边界
+        // write exceeds allocated bounds
         *ptr = 1;
     }
 }
@@ -146,7 +146,7 @@ use libc::calloc;
 fn main() {
     // # Safety
     unsafe {
-        let ptr = calloc(100, std::mem::size_of::<i32>()) as *mut i32;  // 未检查ptr是否为null直接使用
+        let ptr = calloc(100, std::mem::size_of::<i32>()) as *mut i32;  // used without null check
         for i in 0..100 {
             *ptr.add(i) = i as i32;
         }
@@ -160,12 +160,12 @@ Positive example 1: Use `MaybeUninit` for uninitialised memory and convert it to
 
 ```rust
 use std::mem::MaybeUninit;
-// 模拟外部 C 结构体
+// simulate an external C struct
 #[repr(C)]
 struct Foo {
     data: i32,
 }
-// 模拟外部初始化函数
+// simulate an external init function
 // # Safety
 unsafe fn initialize(p: *mut Foo) {
     if !p.is_null() {
@@ -179,7 +179,7 @@ unsafe fn initialize(p: *mut Foo) {
 fn main() {
     let foo: Foo = unsafe {
         let mut uninit = MaybeUninit::<Foo>::uninit();
-        // 获取指针并初始化
+        // get pointer and initialize
         initialize(uninit.as_mut_ptr());
         uninit.assume_init()
     };
@@ -199,14 +199,14 @@ fn main() {
 <!-- PDF page 55 -->
 
 ```rust
-let mut buf = malloc(BUF_SIZE) as *mut i32;  // 写入数据
+let mut buf = malloc(BUF_SIZE) as *mut i32;  // write data
 if !buf.is_null() {
     *buf = 42;
 }
-// 释放后立即置空
+// set to null immediately after free
 free(buf as *mut c_void);
 buf = std::ptr::null_mut();
-// 再次检查，避免 Use-After-Free
+// check again to avoid use-after-free
 if !buf.is_null() {
     println!("{:?}", *buf);
 }
@@ -218,12 +218,12 @@ Positive example 3: `safe_pointer_offset` converts an offset into a slice index,
 
 ```rust
 fn safe_pointer_offset(data: &[u8], offset: isize) -> Option<&u8> {
-    // 将指针算术转换为索引检查
+    // turn pointer arithmetic into index checks
     let idx = if offset >= 0 {
         offset as usize
     }
     else {
-        // 处理负向偏移
+        // handle negative offset
         data.len().checked_sub((-offset) as usize)?
     };
     data.get(idx)
@@ -231,7 +231,7 @@ fn safe_pointer_offset(data: &[u8], offset: isize) -> Option<&u8> {
 fn main() {
     let buffer = [1, 2, 3, 4, 5];
     assert_eq!(safe_pointer_offset(&buffer, 2), Some(&3));
-    assert_eq!(safe_pointer_offset(&buffer, -1), Some(&5));  // 安全倒序访问 assert_eq!(safe_pointer_offset(&buffer, 10), None); // 越界安全处理
+    assert_eq!(safe_pointer_offset(&buffer, -1), Some(&5));  // safe reverse access assert_eq!(safe_pointer_offset(&buffer, 10), None); // safe out-of-bounds handling
 }
 ```
 
@@ -240,14 +240,14 @@ Negative example 1: Return the address of a function-local variable (stack memor
 ```rust
 fn return_stack_address() -> *const i32 {
     let value = 123;
-    // value是局部变量，仅于函数内部生效
+    // value is local and only valid inside the function
     &value as *const i32
 }
 fn main() {
     let p = return_stack_address();
     // # Safety
     unsafe {
-        // p指向的内存已被回收，读取时导致未定义行为
+        // p points to reclaimed memory; reading is UB
         println!("{}", *p);
     }
 }
@@ -270,8 +270,8 @@ if ptr.is_null() {
 }
 *ptr = 10;
 free(ptr as *mut c_void);
-// ptr指向的内存已释放，但ptr本身不为null
-// 该检查无效，会导致释放后再使用Use-After-Free
+// ptr's memory is freed but ptr is not null
+// this check is useless and leads to use-after-free
 if !ptr.is_null() {
     println!("{}", *ptr);
 }
@@ -290,7 +290,7 @@ ptr: NonNull<T>,
 impl<T> MyBox<T> {
     fn new(value: T) -> Self {
         let boxed = Box::new(value);
-        // Box::into_raw放弃所有权，由MyBox接管 MyBox {
+        // Box::into_raw gives ownership to MyBox: MyBox {
         ptr: NonNull::new(Box::into_raw(boxed)).expect("ptr is null"),
     }
 }
@@ -298,14 +298,14 @@ impl<T> MyBox<T> {
 impl<T> Drop for MyBox<T> {
     fn drop(&mut self) {  // # Safety
         unsafe {
-            // 将裸指针转换回Box，利用Box的Drop机制释放内存
+            // convert raw pointer back to Box for automatic drop
             let _ = Box::from_raw(self.ptr.as_ptr());
         }
     }
 }
 fn main() {
     let _my_box = MyBox::new(10);
-    // 离开作用域时，自动调用drop析构，释放内存
+    // out of scope: drop runs automatically
 }
 ```
 
@@ -318,7 +318,7 @@ fn consume_raw(ptr: *mut i32) {
     }
     // # Safety
     unsafe {
-        let _boxed = Box::from_raw(ptr);  // 函数结束时_boxed离开作用域，自动释放内存
+        let _boxed = Box::from_raw(ptr);  // at function end _boxed goes out of scope and frees memory
     }
 }
 ```
@@ -335,9 +335,9 @@ fn main() {
         if buf.is_null() {
             return;
         }
-        // ……使用buf进行读写操作，此处省略具体业务逻辑
+        // … use buf for I/O; business logic omitted
         free(buf);
-        // 重复释放同一块内存
+        // double free of the same memory
         free(buf);
     }
 }
@@ -358,7 +358,7 @@ fn process(flag: bool) {
     // # Safety
     unsafe {
         if flag {
-            //函数提前返回，未调用dealloc
+            // early return; dealloc is not called
             return;
         }
         *ptr = 42;
@@ -387,7 +387,7 @@ fn main() {
     let ptr = allocate();
     if !ptr.is_null() {
         use_data(ptr);
-        //没有任何机制保证该指针被释放，且main函数未显式释放 }
+        //no mechanism guarantees release; main does not free it }
     }
 ```
 
@@ -397,7 +397,7 @@ Positive example 1: Define `clear_secret`, which takes a buffer containing priva
 
 ```rust
 use std::ptr;
-// 使用write_volatile 逐字节清零，编译器不会视其为代码而消除
+// zero byte by byte with write_volatile so the compiler cannot elide it
 ```
 
 <!-- PDF page 58 -->
@@ -411,10 +411,10 @@ fn clear_secret(buf: &mut [u8]) {
     }
 }
 fn main() {
-    let mut secret = b"top_secret".to_vec();  //…… 模拟处理敏感数据如加密、认证等操作
-    // 使用完成后清零
+    let mut secret = b"top_secret".to_vec();  //… simulate sensitive work such as encryption/authentication
+    // clear after use
     clear_secret(&mut secret);
-    //数据已被覆盖
+    //data has been overwritten
     assert!(secret.iter().all(|&b| b == 0));
 }
 ```
@@ -426,7 +426,7 @@ use std::ptr;
 // # Safety
 unsafe fn clear_raw_key(ptr: *mut u8, len: usize) {
     for i in 0..len {
-        // 对裸指针偏移地址进行易失性写入 ptr.add(i).write_volatile(0);
+        // volatile write at offset: ptr.add(i).write_volatile(0);
     }
 }
 fn main() {
@@ -446,11 +446,11 @@ fn main() {
     let password = String::from("secret123");
     let ptr = password.as_ptr();
     let len = password.len();
-    // 释放String，但堆内存中的数据未被覆盖
+    // drop String without overwriting heap data
     drop(password);
     // # Safety
     unsafe {
-        // 通过裸指针仍可读取到残留数据
+        // residual data can still be read via raw pointer
         let leaked = std::slice::from_raw_parts(ptr, len);
         println!("Leaked data: {:?}", std::str::from_utf8(leaked));
     }
@@ -467,16 +467,16 @@ fn clear_key_insecure(buf: &mut [u8]) {
 <!-- PDF page 59 -->
 
 ```rust
-// 普通写入，编译器可能认为此操作无意义而将其优化删除
+// plain write may be optimised away
 *b = 0;
 }
 }
 fn main() {
     let mut key = [9u8; 16];
-    // ……使用密钥进行加密签名等操作
-    clear_key_insecure(&mut key);  // 试图清零
-    // 函数结束，栈帧销毁
-    // 如果clear_key_insecure 被优化，栈上残留的 key 仍是明文
+    // … use key for signing etc.
+    clear_key_insecure(&mut key);  // try to clear
+    // function ends; stack frame is destroyed
+    // if optimised away, key remains in plaintext on stack
 }
 ```
 

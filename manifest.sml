@@ -1,7 +1,7 @@
 meta: {
   title: "信息技术 程序设计语言 Rust 编码规则（报批稿）"
   sourceUrl: "https://std.miit.gov.cn/kjsStandproject/front/zxd/gsBatch/pdf?bzNo=2025-1115T-SJ"
-  sourcePdf: "C:/Users/sakeen/Downloads/SJ-Rust-industry-standard-draft.pdf"
+  sourcePdf: "source.pdf"
   githubRepo: "https://github.com/snowareofficial/rstdwo"
   giteeRepo: "https://gitee.com/rustembed/rstdwo"
   repoRole: "GitHub authoritative; Gitee domestic backup"
