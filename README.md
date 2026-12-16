@@ -38,6 +38,11 @@ This directory holds the Markdown transcription of the PDF, split by chapter. Th
 - Chapter manifest: `manifest.sml`
 - Split: cover / table of contents / foreword / introduction are separate files; Chapters 1–5 are merged into one general file; Chapter 15 is split into four subfiles.
 
+## 提交纪律 / Commit discipline
+
+- 中文：提交信息一律用英文，且以 `(scope)` 开头，例如 `(docs) Add bilingual README`。建议 scope：`docs` / `fmt` / `en` / `meta` / `fix` / `chore`。历史提交不改写。
+- English: Commit messages must be in English and start with a `(scope)`, e.g. `(docs) Add bilingual README`. Suggested scopes: `docs`, `fmt`, `en`, `meta`, `fix`, `chore`. Existing history is not rewritten.
+
 ## 文件 / Files
 
 | 文件 / File | 中文 | English | PDF 页 / Pages |
