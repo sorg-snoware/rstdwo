@@ -147,23 +147,16 @@ unsafe fn init_bad() {
 
 ### 规则15.1.3 内部执行非安全操作且自身未符合安全前置条件的函数，应标记为unsafe 函数。
 
-正例1:函数read_volatile用于读取指定内存位置的数据。该函数检查了内存地址对齐，并未涵盖指针有效性、线程安
-全性等安全条件的校验，因此须被标记为unsafe函数。
+正例1：函数read_volatile封装对指定内存地址的易失性读取，但自身未校验指针有效性、线程安全性
+等安全前置条件，因此须被标记为unsafe函数，并说明调用者须满足的条件。
 
 ```rust
-pub unsafe fn read_volatile<T>(src: *const T) -> T {  // 函数执行非安全操作，且未符合安全前置条件，因此标记为unsafe函数
-    /// # Safety
+/// # Safety
+/// 调用者必须保证 `src` 指向有效的、按 `T` 对齐的内存，且读取期间不被其他线程写入。
+pub unsafe fn read_volatile<T>(src: *const T) -> T {  // 函数执行非安全操作，且未符合全部安全前置条件，因此标记为unsafe函数
     unsafe {
-        // 仅执行了内存对齐检查
-        ub_checks::assert_unsafe_precondition!(
-        check_language_ub,
-        "ptr::read_volatile requires that the pointer argument is aligned",
-        (
-        addr: *const () = src as *const (), align: usize = align_of::<T>(),
-        ) => ub_checks::maybe_is_aligned(addr, align)
-        );
-        // 未执行对指针有效性、线程安全性等安全条件的校验
-        intrinsics::volatile_load(src)
+        // 仅委托给标准库的易失性读取，未校验指针有效性、线程安全性等条件
+        std::ptr::read_volatile(src)
     }
 }
 ```
@@ -176,24 +169,22 @@ pub unsafe fn read_volatile<T>(src: *const T) -> T {  // 函数执行非安全�
 unsafe函数。
 
 ```rust
+use std::alloc::{alloc as std_alloc, dealloc as std_dealloc, Layout};
+
 /// # Safety
 pub unsafe trait GlobalAlloc {
     unsafe fn alloc(&self, layout: Layout) -> *mut u8;  // 内存分配
     unsafe fn dealloc(&self, ptr: *mut u8, layout: Layout);  // 内存释放
 }
 /// # Safety
-// Rust标准库对alloc的实现，用unsafe标记了alloc
+/// 调用者必须保证 `layout` 合法，且分配的内存由匹配的 dealloc 释放。
 pub unsafe fn alloc(layout: Layout) -> *mut u8 {
-    unsafe {
-        __rust_no_alloc_shim_is_unstable_v2();
-        __rust_alloc(layout.size(), layout.align())
-    }
+    unsafe { std_alloc(layout) }
 }
-/// # Safety // Rust标准库对dealloc的实现，用unsafe标记了dealloc
+/// # Safety
+/// 调用者必须保证 `ptr` 来自同一分配器按 `layout` 分配且未被释放。
 pub unsafe fn dealloc(ptr: *mut u8, layout: Layout) {
-    unsafe {
-        __rust_dealloc(ptr, layout.size(), layout.align())
-    }
+    unsafe { std_dealloc(ptr, layout) }
 }
 ```
 
@@ -201,10 +192,11 @@ pub unsafe fn dealloc(ptr: *mut u8, layout: Layout) {
 标记为unsafe函数会导致调用者认为该函数存在潜在安全风险。
 
 ```rust
-/// # Safety unsafe fn calculate_sum(a: Vec<i32>,b: Vec<i32>) -> i32 {
-let s1 = a.iter().sum::<i32>();
-let s2 = a.iter().sum::<i32>();
-s1 + s2
+/// # Safety
+unsafe fn calculate_sum(a: Vec<i32>, b: Vec<i32>) -> i32 {
+    let s1 = a.iter().sum::<i32>();
+    let s2 = b.iter().sum::<i32>();
+    s1 + s2
 }
 ```
 
