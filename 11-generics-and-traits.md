@@ -58,8 +58,9 @@ impl PartialEq for Employee {
         self.uid == other.uid
     }
 }
-规则11.2 特型应具有单一职责，且其内部每个方法应围绕该职责实现单一功能。
 ```
+
+### 规则11.2 特型应具有单一职责，且其内部每个方法应围绕该职责实现单一功能。
 
 正例：特型Clone的职责是“为类型定义复制行为”，其中clone方法仅用于创建当前实例的复制，clone_from方法仅用
 于将源实例的内容复制并赋值到当前实例自身。两个方法均围绕复制职责展开，使特型语义清晰、职责内聚。
@@ -69,7 +70,7 @@ pub trait Clone: Sized {
     // 创建当前实例的复制
     fn clone(&self) -> Self;  // 将源实例的内容复制并赋值到当前实例
     fn clone_from(&mut self, source: &Self) {
-        ...
+        ...  // 伪代码：省略实现
     }
 }
 ```
@@ -185,7 +186,7 @@ impl<T, A: Adapter<T>> ListHead<T,A> {
             &*base
         }
     }
-    ... ...
+    // 伪代码：省略其余实现
 }
 ```
 
