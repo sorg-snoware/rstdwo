@@ -185,9 +185,9 @@ unsafe extern "C" {
 }
 ```
 
-反例：在extern后未指定ABI标识，则strlen函数依赖编译器的默认规则进行编译，这样即使编译通过也可能出现不
-
-可预测行为，同时降低了程序的健壮性和可读性。
+反例：在 extern 后未指定 ABI 标识。Rust 规定省略 ABI 时默认使用 "C"，当前编译器会给出 missing_abi
+警告（extern declarations without an explicit ABI are deprecated）；显式标注 ABI（如 "C"）主要用于
+提高可读性并保证后续兼容性，而非避免不可预测行为。
 
 ```rust
 use std::os::raw::c_char;
